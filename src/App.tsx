@@ -1,4 +1,3 @@
-import { InstantProvider, useAuth } from '@instantdb/react';
 import { clientDb } from './lib/clientDb';
 import { LoginPage } from './pages/LoginPage';
 import { Dashboard } from './pages/Dashboard';
@@ -6,13 +5,13 @@ import { ClientsPage } from './pages/ClientsPage';
 import { ClientProfilePage } from './pages/ClientProfilePage';
 import { ImportPage } from './pages/ImportPage';
 import { PermitsPage } from './pages/PermitsPage';
-import { PermitViewPage } from './pages/PermitViewPage';
+import { PermitDetailPage } from './pages/PermitDetailPage';
 import { DevicePermitFormPage } from './pages/DevicePermitFormPage';
 import { ExcavationPermitFormPage } from './pages/ExcavationPermitFormPage';
 import { useRouter } from './lib/router';
 
 function AppRouter() {
-  const { isLoading, user, error } = useAuth();
+  const { isLoading, user, error } = clientDb.useAuth();
 
   if (isLoading) {
     return (
@@ -43,11 +42,9 @@ function AppRouter() {
     { path: '/import', component: ImportPage },
     { path: '/permits', component: PermitsPage },
     { path: '/permits/device/new', component: DevicePermitFormPage },
-    { path: '/permits/device/:id', component: PermitViewPage },
-    { path: '/permits/device/:id/edit', component: DevicePermitFormPage },
+    { path: '/permits/device/:id', component: PermitDetailPage },
     { path: '/permits/excavation/new', component: ExcavationPermitFormPage },
-    { path: '/permits/excavation/:id', component: PermitViewPage },
-    { path: '/permits/excavation/:id/edit', component: ExcavationPermitFormPage },
+    { path: '/permits/excavation/:id', component: PermitDetailPage },
   ];
 
   const { currentPath, navigate } = useRouter(routes);
@@ -75,26 +72,12 @@ function AppRouter() {
       const id = match ? match[1] : '';
       return <RouteComponent id={id} type="device" onNavigate={navigate} />;
     }
-    if (matchedRoute.path === '/permits/device/:id/edit') {
-      const pattern = matchedRoute.path.replace(/:/g, '([^/]+)');
-      const regex = new RegExp(`^${pattern}$`);
-      const match = currentPath.match(regex);
-      const id = match ? match[1] : '';
-      return <RouteComponent id={id} onNavigate={navigate} />;
-    }
     if (matchedRoute.path === '/permits/excavation/:id') {
       const pattern = matchedRoute.path.replace(/:/g, '([^/]+)');
       const regex = new RegExp(`^${pattern}$`);
       const match = currentPath.match(regex);
       const id = match ? match[1] : '';
       return <RouteComponent id={id} type="excavation" onNavigate={navigate} />;
-    }
-    if (matchedRoute.path === '/permits/excavation/:id/edit') {
-      const pattern = matchedRoute.path.replace(/:/g, '([^/]+)');
-      const regex = new RegExp(`^${pattern}$`);
-      const match = currentPath.match(regex);
-      const id = match ? match[1] : '';
-      return <RouteComponent id={id} onNavigate={navigate} />;
     }
     return <RouteComponent onNavigate={navigate} />;
   }
@@ -104,11 +87,7 @@ function AppRouter() {
 }
 
 function App() {
-  return (
-    <InstantProvider db={clientDb}>
-      <AppRouter />
-    </InstantProvider>
-  );
+  return <AppRouter />;
 }
 
 const styles: Record<string, React.CSSProperties> = {
