@@ -40,13 +40,15 @@ export function ActivityLog({ permitId }: ActivityLogProps) {
                 </span>
               </div>
               <span style={styles.timestamp}>
-                {new Date(log.timestamp).toLocaleString('ar-EG', {
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
+                {log.timestamp
+                  ? new Date(log.timestamp).toLocaleString('ar-EG', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })
+                  : '—'}
               </span>
             </div>
           ))}
