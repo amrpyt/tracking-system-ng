@@ -2,6 +2,10 @@ import { InstantProvider, useAuth } from '@instantdb/react';
 import { clientDb } from './lib/clientDb';
 import { LoginPage } from './pages/LoginPage';
 import { Dashboard } from './pages/Dashboard';
+import { ClientsPage } from './pages/ClientsPage';
+import { ClientProfilePage } from './pages/ClientProfilePage';
+import { ImportPage } from './pages/ImportPage';
+import { useRouter } from './lib/router';
 
 function AppRouter() {
   const { isLoading, user, error } = useAuth();
@@ -22,11 +26,42 @@ function AppRouter() {
     );
   }
 
-  if (user) {
-    return <Dashboard />;
+  if (!user) {
+    return <LoginPage />;
   }
 
-  return <LoginPage />;
+  // Define routes
+  const routes = [
+    { path: '/', component: Dashboard },
+    { path: '/clients', component: ClientsPage },
+    { path: '/clients/:id', component: ClientProfilePage },
+    { path: '/dashboard', component: Dashboard },
+    { path: '/import', component: ImportPage },
+  ];
+
+  const { currentPath, navigate } = useRouter(routes);
+
+  // Find matching route
+  const matchedRoute = routes.find((route) => {
+    const pattern = route.path.replace(/:/g, '([^/]+)');
+    const regex = new RegExp(`^${pattern}$`);
+    return regex.test(currentPath);
+  });
+
+  if (matchedRoute) {
+    const RouteComponent = matchedRoute.component;
+    if (matchedRoute.path === '/clients/:id') {
+      const pattern = matchedRoute.path.replace(/:/g, '([^/]+)');
+      const regex = new RegExp(`^${pattern}$`);
+      const match = currentPath.match(regex);
+      const clientId = match ? match[1] : '';
+      return <RouteComponent clientId={clientId} onNavigate={navigate} />;
+    }
+    return <RouteComponent onNavigate={navigate} />;
+  }
+
+  // Default to dashboard
+  return <Dashboard />;
 }
 
 function App() {
