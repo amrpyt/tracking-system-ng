@@ -2,7 +2,8 @@
 // Replaces PermitViewPage + both form pages with inline editing via CheckpointEditor
 
 import { useState, useEffect } from 'react';
-import { useAuth, useQuery, clientDb, id } from '../lib/clientDb';
+import { clientDb, id } from '../lib/clientDb';
+import { useAuth } from '../lib/useAuth';
 import { CheckpointBadge } from '../components/permits/CheckpointBadge';
 import { CheckpointEditor } from '../components/permits/CheckpointEditor';
 import { PermitAttachments } from '../components/permits/PermitAttachments';
@@ -55,7 +56,7 @@ export function PermitDetailPage({ id: permitId, type: permitType, onNavigate }:
   const [isSaving, setIsSaving] = useState(false);
 
   // Query the specific permit
-  const { data: permitData } = useQuery(
+  const { data: permitData } = clientDb.useQuery(
     permitType === 'device' && permitId
       ? { devicePermits: { $: { where: { id: permitId } } } }
       : permitType === 'excavation' && permitId
@@ -65,7 +66,7 @@ export function PermitDetailPage({ id: permitId, type: permitType, onNavigate }:
   );
 
   // Query clients for client info
-  const { data: clientsData } = useQuery({ clients: {} });
+  const { data: clientsData } = clientDb.useQuery({ clients: {} });
 
   // Get permit from data
   const permit = permitType === 'device'
@@ -100,7 +101,7 @@ export function PermitDetailPage({ id: permitId, type: permitType, onNavigate }:
     setLocalValues({});
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!permit || !permitId) return;
     setIsSaving(true);
 
@@ -134,8 +135,10 @@ export function PermitDetailPage({ id: permitId, type: permitType, onNavigate }:
         ...logs.map((log) => clientDb.tx.permitLogs[id()].create(log)),
       ];
 
-      clientDb.transact(chunks);
+      await clientDb.transact(chunks);
       setEditMode(false);
+    } catch (error) {
+      console.error('Failed to save permit:', error);
     } finally {
       setIsSaving(false);
     }
