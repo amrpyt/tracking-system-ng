@@ -1,4 +1,3 @@
-import { useQuery } from '@instantdb/react';
 import { Edit } from 'lucide-react';
 import { CheckpointBadge } from '../components/permits/CheckpointBadge';
 
@@ -10,17 +9,17 @@ interface PermitViewPageProps {
 
 export function PermitViewPage({ id: permitId, type: permitType, onNavigate }: PermitViewPageProps) {
   // Query clients for client name lookup
-  const { data } = useQuery({ clients: {} });
+  const { data } = clientDb.useQuery({ clients: {} });
 
   // Query the specific permit
-  const deviceQuery = useQuery(
+  const deviceQuery = clientDb.useQuery(
     permitType === 'device' && permitId
       ? { devicePermits: { $: { where: { id: permitId } } } }
       : { devicePermits: [] },
     { allow: [] }
   );
 
-  const excavationQuery = useQuery(
+  const excavationQuery = clientDb.useQuery(
     permitType === 'excavation' && permitId
       ? { excavationPermits: { $: { where: { id: permitId } } } }
       : { excavationPermits: [] },

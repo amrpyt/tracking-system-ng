@@ -2,8 +2,7 @@
 // Replaces PermitViewPage + both form pages with inline editing via CheckpointEditor
 
 import { useState, useEffect } from 'react';
-import { clientDb } from '../lib/clientDb';
-import { useQuery, useAuth } from '@instantdb/core';
+import { useAuth, useQuery, clientDb, id } from '../lib/clientDb';
 import { CheckpointBadge } from '../components/permits/CheckpointBadge';
 import { CheckpointEditor } from '../components/permits/CheckpointEditor';
 import { PermitAttachments } from '../components/permits/PermitAttachments';

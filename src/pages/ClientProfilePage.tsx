@@ -1,5 +1,4 @@
 import { clientDb } from '../lib/clientDb';
-import { useQuery } from '@instantdb/react';
 import { ChevronRight, Plus } from 'lucide-react';
 
 interface ClientProfilePageProps {
@@ -9,19 +8,19 @@ interface ClientProfilePageProps {
 
 export function ClientProfilePage({ clientId, onNavigate }: ClientProfilePageProps) {
   // Query the specific client
-  const { data: clientData, isLoading: clientLoading } = useQuery({
+  const { data: clientData, isLoading: clientLoading } = clientDb.useQuery({
     clients: { where: { id: clientId } },
   });
 
   const client = clientData?.clients?.[0];
 
   // Query device permits linked to this client
-  const { data: devicePermitsData } = useQuery({
+  const { data: devicePermitsData } = clientDb.useQuery({
     devicePermits: { where: { clientId } },
   });
 
   // Query excavation permits linked to this client
-  const { data: excavationPermitsData } = useQuery({
+  const { data: excavationPermitsData } = clientDb.useQuery({
     excavationPermits: { where: { clientId } },
   });
 

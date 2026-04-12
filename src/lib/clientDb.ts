@@ -1,4 +1,4 @@
-import { init } from '@instantdb/react';
+import { init, id } from '@instantdb/react';
 import schema from '../../instant.schema';
 
 const appId = import.meta.env.VITE_INSTANT_APP_ID as string;
@@ -10,4 +10,4 @@ if (!appId) {
 // Initialize InstantDB client with schema
 const clientDb = init({ appId, schema });
 
-export { clientDb };
+export { clientDb, id };

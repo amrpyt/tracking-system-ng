@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { clientDb } from '../../../lib/clientDb';
+import { clientDb } from '../../lib/clientDb';
 import { id } from '@instantdb/react';
 
 interface ClientFormProps {

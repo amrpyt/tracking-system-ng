@@ -1,4 +1,5 @@
 import { clientDb } from './lib/clientDb';
+import { ErrorBoundary } from './lib/ErrorBoundary';
 import { LoginPage } from './pages/LoginPage';
 import { Dashboard } from './pages/Dashboard';
 import { ClientsPage } from './pages/ClientsPage';
@@ -87,7 +88,11 @@ function AppRouter() {
 }
 
 function App() {
-  return <AppRouter />;
+  return (
+    <ErrorBoundary>
+      <AppRouter />
+    </ErrorBoundary>
+  );
 }
 
 const styles: Record<string, React.CSSProperties> = {

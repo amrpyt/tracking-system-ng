@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "instantdb": {
+      "source": "instantdb/skills",
+      "sourceType": "github",
+      "computedHash": "75173d8f461406170b8bf5756cc21255cf540cc881e53ba93e21e242b535f3ac"
+    }
+  }
+}

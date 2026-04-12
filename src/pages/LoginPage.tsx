@@ -1,11 +1,83 @@
 import { useState } from 'react';
-import { LoginForm } from '../components/auth/LoginForm';
-import { SignupForm } from '../components/auth/SignupForm';
+import { clientDb, id } from '../lib/clientDb';
 
 type AuthMode = 'login' | 'signup';
+type Step = 'email' | 'code' | 'role';
 
 export function LoginPage() {
   const [mode, setMode] = useState<AuthMode>('login');
+  const [step, setStep] = useState<Step>('email');
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [role, setRole] = useState<'employee' | 'manager'>('employee');
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [codeSent, setCodeSent] = useState(false);
+
+  const handleSendCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      await clientDb.auth.sendMagicCode({ email });
+      setCodeSent(true);
+      setStep('code');
+    } catch (err: any) {
+      setError(err.message || 'حدث خطأ أثناء إرسال الرمز');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      const { user, created } = await clientDb.auth.signInWithMagicCode({
+        email,
+        code,
+      });
+
+      if (created && mode === 'signup') {
+        // New user — need to set role
+        await clientDb.transact([
+          clientDb.tx.$users[user.id].update({ role }),
+        ]);
+      }
+
+      // Redirect to dashboard
+      window.location.href = '/';
+    } catch (err: any) {
+      if (err.message?.includes('Invalid code') || err.message?.includes('wrong')) {
+        setError('الرمز غير صحيح. يرجى المحاولة مرة أخرى.');
+      } else {
+        setError(err.message || 'حدث خطأ أثناء التحقق');
+      }
+      setIsLoading(false);
+    }
+  };
+
+  const handleRoleSelect = async () => {
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      // Set role on current user
+      const auth = await clientDb.getAuth();
+      if (auth?.user) {
+        await clientDb.transact([
+          clientDb.tx.$users[auth.user.id].update({ role }),
+        ]);
+      }
+      window.location.href = '/';
+    } catch (err: any) {
+      setError(err.message || 'حدث خطأ أثناء حفظ الدور');
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div style={styles.container} dir="rtl">
@@ -22,7 +94,7 @@ export function LoginPage() {
               ...styles.tab,
               ...(mode === 'login' ? styles.tabActive : {}),
             }}
-            onClick={() => setMode('login')}
+            onClick={() => { setMode('login'); setStep('email'); setCodeSent(false); setError(null); }}
           >
             تسجيل الدخول
           </button>
@@ -32,27 +104,95 @@ export function LoginPage() {
               ...styles.tab,
               ...(mode === 'signup' ? styles.tabActive : {}),
             }}
-            onClick={() => setMode('signup')}
+            onClick={() => { setMode('signup'); setStep('email'); setCodeSent(false); setError(null); }}
           >
             إنشاء حساب
           </button>
         </div>
 
         <div style={styles.formContainer}>
-          {mode === 'login' ? (
-            <LoginForm
-              onSignupClick={() => setMode('signup')}
-              onSuccess={() => {
-                window.location.href = '/';
-              }}
-            />
-          ) : (
-            <SignupForm
-              onLoginClick={() => setMode('login')}
-              onSuccess={() => {
-                window.location.href = '/';
-              }}
-            />
+          {step === 'email' && (
+            <form onSubmit={handleSendCode} style={styles.form}>
+              <h2 style={styles.stepTitle}>
+                {mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}
+              </h2>
+              <p style={styles.stepDesc}>
+                {mode === 'login'
+                  ? 'أدخل بريدك الإلكتروني لإرسال رمز التحقق'
+                  : 'أدخل بريدك الإلكتروني للتسجيل'}
+              </p>
+
+              {error && (
+                <div style={styles.errorBanner} role="alert">
+                  {error}
+                </div>
+              )}
+
+              <div style={styles.field}>
+                <label htmlFor="email" style={styles.label}>
+                  البريد الإلكتروني
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  style={styles.input}
+                  placeholder="example@domain.com"
+                  autoComplete="email"
+                  autoFocus
+                />
+              </div>
+
+              <button type="submit" style={styles.submitButton} disabled={isLoading}>
+                {isLoading ? 'جارٍ الإرسال...' : 'إرسال رمز التحقق'}
+              </button>
+            </form>
+          )}
+
+          {step === 'code' && (
+            <form onSubmit={handleVerifyCode} style={styles.form}>
+              <h2 style={styles.stepTitle}>أدخل رمز التحقق</h2>
+              <p style={styles.stepDesc}>
+                تم إرسال رمز مكون من 6 أرقام إلى <strong>{email}</strong>
+              </p>
+
+              {error && (
+                <div style={styles.errorBanner} role="alert">
+                  {error}
+                </div>
+              )}
+
+              <div style={styles.field}>
+                <label htmlFor="code" style={styles.label}>
+                  رمز التحقق
+                </label>
+                <input
+                  id="code"
+                  type="text"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  required
+                  style={{ ...styles.input, ...styles.codeInput }}
+                  placeholder="000000"
+                  maxLength={6}
+                  autoFocus
+                />
+              </div>
+
+              <button type="submit" style={styles.submitButton} disabled={isLoading || code.length < 6}>
+                {isLoading ? 'جارٍ التحقق...' : 'تحقق وتسجيل الدخول'}
+              </button>
+
+              <button
+                type="button"
+                style={styles.backButton}
+                onClick={() => { setStep('email'); setCode(''); setError(null); }}
+              >
+                تغيير البريد الإلكتروني
+              </button>
+            </form>
           )}
         </div>
       </div>
@@ -118,6 +258,85 @@ const styles: Record<string, React.CSSProperties> = {
     padding: '24px',
     display: 'flex',
     justifyContent: 'center',
+  },
+  form: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+    width: '100%',
+    maxWidth: '400px',
+  },
+  stepTitle: {
+    fontSize: '20px',
+    fontWeight: 600,
+    color: '#08060d',
+    margin: 0,
+    textAlign: 'center',
+  },
+  stepDesc: {
+    fontSize: '14px',
+    color: '#6b6375',
+    margin: 0,
+    textAlign: 'center',
+  },
+  errorBanner: {
+    padding: '12px 16px',
+    backgroundColor: '#FEF2F2',
+    border: '1px solid #DC2626',
+    borderRadius: '8px',
+    color: '#DC2626',
+    fontSize: '14px',
+    textAlign: 'right' as const,
+  },
+  field: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '6px',
+  },
+  label: {
+    fontSize: '14px',
+    fontWeight: 400,
+    color: '#08060d',
+    textAlign: 'right' as const,
+  },
+  input: {
+    padding: '10px 12px',
+    fontSize: '16px',
+    border: '1px solid #E5E4E7',
+    borderRadius: '8px',
+    backgroundColor: '#FFFFFF',
+    color: '#08060d',
+    outline: 'none',
+    transition: 'border-color 0.15s, box-shadow 0.15s',
+    textAlign: 'right' as const,
+  },
+  codeInput: {
+    letterSpacing: '8px',
+    fontSize: '24px',
+    textAlign: 'center' as const,
+  },
+  submitButton: {
+    padding: '12px 16px',
+    fontSize: '16px',
+    fontWeight: 600,
+    color: '#FFFFFF',
+    backgroundColor: '#2563EB',
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    opacity: 1,
+    transition: 'background-color 0.15s',
+    marginTop: '8px',
+  },
+  backButton: {
+    background: 'none',
+    border: 'none',
+    color: '#6b6375',
+    cursor: 'pointer',
+    fontSize: '14px',
+    textDecoration: 'underline',
+    padding: '4px',
+    textAlign: 'center',
   },
 };
 

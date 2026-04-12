@@ -54,7 +54,7 @@ Status values: "تم" (done), "ت" (partial), dates, or blank (not done).
 
 ## Constraints
 
-- **Tech Stack**: Frappe/ERPNext — single AI agent dev, Frappe community edition
+- **Tech Stack**: InstantDB — serverless, generous free tier, easy JSON-based data model
 - **Team**: 1 developer (AI agent)
 - **Timeline**: No pressure, simple scope
 - **Data**: Bulk import from existing CSVs required (historical data optional)
@@ -63,12 +63,13 @@ Status values: "تم" (done), "ت" (partial), dates, or blank (not done).
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Use Frappe/ERPNext | Already using it, Egypt popular, custom DocTypes + roles built-in | — Pending |
+| Use InstantDB | Serverless, generous free tier, JSON-based data model, easy for rapid dev | — Pending |
 | Two DocTypes: Device Permit + Excavation Permit | Matches existing CSV structure, different workflows | — Pending |
 | Client as central DocType | Links to both permit types, enables account statements | — Pending |
 | Role-based: Employee (edit) + Manager (read) | Matches real workflow | — Pending |
 | Checkbox-style status updates | Best practice for permit tracking — clear, fast | — Pending |
 | Start empty, CSV import available | Easier testing, historical import optional | — Pending |
+| Cloudflare R2 for file attachments | S3-compatible, permanent free tier (10GB, no egress fees), zero surprise bills | — Pending |
 
 ---
 

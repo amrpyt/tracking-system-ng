@@ -1,7 +1,7 @@
 // ActivityLog - displays audit trail of permit changes
 // Shows entries in reverse chronological order (most recent first)
 
-import { useQuery } from '@instantdb/core';
+import { clientDb } from '../../lib/clientDb';
 import { FIELD_LABELS } from '../../lib/fieldLabels';
 
 interface ActivityLogProps {
@@ -9,7 +9,7 @@ interface ActivityLogProps {
 }
 
 export function ActivityLog({ permitId }: ActivityLogProps) {
-  const { data } = useQuery({
+  const { data } = clientDb.useQuery({
     permitLogs: {
       $: {
         where: { permitId },

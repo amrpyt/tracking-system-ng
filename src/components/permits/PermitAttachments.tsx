@@ -3,7 +3,6 @@
 
 import { useState, useRef } from 'react';
 import { clientDb } from '../../lib/clientDb';
-import { useQuery, id } from '@instantdb/core';
 import { FileText, Image, Eye, Trash2 } from 'lucide-react';
 
 interface PermitAttachmentsProps {
@@ -41,7 +40,7 @@ export function PermitAttachments({ permitId, permitType, editMode }: PermitAtta
         );
 
         // Create PermitFile metadata and link to $files
-        const permitFileId = id();
+        const permitFileId = clientDb.id();
         clientDb.transact([
           clientDb.tx.permitFiles[permitFileId]
             .create({

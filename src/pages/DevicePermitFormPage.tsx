@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
 import { clientDb } from '../lib/clientDb';
-import { useQuery } from '@instantdb/react';
 import { id } from '@instantdb/react';
+
+interface DevicePermitFormPageProps {
+  id?: string;
+  onNavigate?: (path: string) => void;
+}
 
 interface DevicePermitFormData {
   clientId: string;
@@ -45,10 +48,7 @@ const emptyForm: DevicePermitFormData = {
   amountDue: '',
 };
 
-export function DevicePermitFormPage() {
-  const navigate = useNavigate();
-  const params = useParams();
-  const permitId = params.id;
+export function DevicePermitFormPage({ id: permitId, onNavigate }: DevicePermitFormPageProps) {
   const isEditMode = Boolean(permitId);
 
   const [formData, setFormData] = useState<DevicePermitFormData>(emptyForm);
@@ -56,10 +56,10 @@ export function DevicePermitFormPage() {
   const [error, setError] = useState<string | null>(null);
 
   // Query all clients for selector
-  const { data: clientsData } = useQuery({ clients: {} });
+  const { data: clientsData } = clientDb.useQuery({ clients: {} });
 
   // Query existing permit if editing
-  const { data: permitData } = useQuery(
+  const { data: permitData } = clientDb.useQuery(
     isEditMode
       ? { devicePermits: { $: { where: { id: permitId } } } }
       : { devicePermits: [] },
@@ -93,6 +93,14 @@ export function DevicePermitFormPage() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
+  const navigateTo = (path: string) => {
+    if (onNavigate) {
+      onNavigate(path);
+    } else {
+      window.location.hash = path;
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.clientId) {
@@ -114,7 +122,7 @@ export function DevicePermitFormPage() {
           clientDb.tx.devicePermits[id()].create(formData)
         );
       }
-      navigate('/permits');
+      navigateTo('/permits');
     } catch (err) {
       setError('حدث خطأ أثناء حفظ التصريح. يرجى المحاولة مرة أخرى.');
     } finally {
@@ -128,8 +136,8 @@ export function DevicePermitFormPage() {
   return (
     <div style={styles.container} dir="rtl">
       <header style={styles.header}>
-        <button onClick={() => navigate('/permits')} style={styles.backButton}>
-          ← العودة
+        <button onClick={() => navigateTo('/permits')} style={styles.backButton}>
+          العودة
         </button>
         <h1 style={styles.title}>{pageTitle}</h1>
       </header>
@@ -337,7 +345,7 @@ export function DevicePermitFormPage() {
           <div style={styles.actions}>
             <button
               type="button"
-              onClick={() => navigate('/permits')}
+              onClick={() => navigateTo('/permits')}
               style={styles.cancelButton}
             >
               إلغاء
@@ -345,7 +353,10 @@ export function DevicePermitFormPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              style={styles.submitButton}
+              style={{
+                ...styles.submitButton,
+                opacity: isSubmitting ? 0.7 : 1,
+              }}
             >
               {isSubmitting ? 'جارٍ الحفظ...' : 'حفظ'}
             </button>
@@ -488,7 +499,6 @@ const styles: Record<string, React.CSSProperties> = {
     border: 'none',
     borderRadius: '8px',
     cursor: 'pointer',
-    opacity: isSubmitting ? 0.7 : 1,
   },
 };
 

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useQuery } from '@instantdb/react';
 import { Plus, Search } from 'lucide-react';
 import { CheckpointBadge } from '../components/permits/CheckpointBadge';
 
@@ -14,7 +13,7 @@ export function PermitsPage({ onNavigate }: PermitsPageProps) {
   const [searchTerm, setSearchTerm] = useState('');
 
   // Query all permits and clients
-  const { data } = useQuery({
+  const { data } = clientDb.useQuery({
     devicePermits: {},
     excavationPermits: {},
     clients: {},
@@ -320,7 +319,7 @@ const styles: Record<string, React.CSSProperties> = {
   tabActive: {
     color: '#2563EB',
     backgroundColor: '#EFF6FF',
-    border: '1px solid '#2563EB',
+    border: '1px solid #2563EB',
   },
   main: {
     padding: '24px',

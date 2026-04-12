@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
 import { clientDb } from '../lib/clientDb';
-import { useQuery } from '@instantdb/react';
 import { id } from '@instantdb/react';
+
+interface ExcavationPermitFormPageProps {
+  id?: string;
+  onNavigate?: (path: string) => void;
+}
 
 interface ExcavationPermitFormData {
   clientId: string;
@@ -18,10 +21,7 @@ const emptyForm: ExcavationPermitFormData = {
   supervisionSubmit: '',
 };
 
-export function ExcavationPermitFormPage() {
-  const navigate = useNavigate();
-  const params = useParams();
-  const permitId = params.id;
+export function ExcavationPermitFormPage({ id: permitId, onNavigate }: ExcavationPermitFormPageProps) {
   const isEditMode = Boolean(permitId);
 
   const [formData, setFormData] = useState<ExcavationPermitFormData>(emptyForm);
@@ -29,10 +29,10 @@ export function ExcavationPermitFormPage() {
   const [error, setError] = useState<string | null>(null);
 
   // Query all clients for selector
-  const { data: clientsData } = useQuery({ clients: {} });
+  const { data: clientsData } = clientDb.useQuery({ clients: {} });
 
   // Query existing permit if editing
-  const { data: permitData } = useQuery(
+  const { data: permitData } = clientDb.useQuery(
     isEditMode
       ? { excavationPermits: { $: { where: { id: permitId } } } }
       : { excavationPermits: [] },
@@ -53,6 +53,14 @@ export function ExcavationPermitFormPage() {
 
   const handleChange = (field: keyof ExcavationPermitFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const navigateTo = (path: string) => {
+    if (onNavigate) {
+      onNavigate(path);
+    } else {
+      window.location.hash = path;
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -76,7 +84,7 @@ export function ExcavationPermitFormPage() {
           clientDb.tx.excavationPermits[id()].create(formData)
         );
       }
-      navigate('/permits');
+      navigateTo('/permits');
     } catch (err) {
       setError('حدث خطأ أثناء حفظ التصريح. يرجى المحاولة مرة أخرى.');
     } finally {
@@ -90,8 +98,8 @@ export function ExcavationPermitFormPage() {
   return (
     <div style={styles.container} dir="rtl">
       <header style={styles.header}>
-        <button onClick={() => navigate('/permits')} style={styles.backButton}>
-          ← العودة
+        <button onClick={() => navigateTo('/permits')} style={styles.backButton}>
+          العودة
         </button>
         <h1 style={styles.title}>{pageTitle}</h1>
       </header>
@@ -161,7 +169,7 @@ export function ExcavationPermitFormPage() {
           <div style={styles.actions}>
             <button
               type="button"
-              onClick={() => navigate('/permits')}
+              onClick={() => navigateTo('/permits')}
               style={styles.cancelButton}
             >
               إلغاء
@@ -169,7 +177,10 @@ export function ExcavationPermitFormPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              style={styles.submitButton}
+              style={{
+                ...styles.submitButton,
+                opacity: isSubmitting ? 0.7 : 1,
+              }}
             >
               {isSubmitting ? 'جارٍ الحفظ...' : 'حفظ'}
             </button>
@@ -307,7 +318,6 @@ const styles: Record<string, React.CSSProperties> = {
     border: 'none',
     borderRadius: '8px',
     cursor: 'pointer',
-    opacity: isSubmitting => isSubmitting ? 0.7 : 1,
   },
 };
 

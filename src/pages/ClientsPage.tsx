@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { clientDb } from '../lib/clientDb';
-import { useQuery } from '@instantdb/react';
 import { Plus, Search } from 'lucide-react';
 import { ClientForm } from '../components/clients/ClientForm';
 import { ClientCard } from '../components/clients/ClientCard';
@@ -13,7 +12,7 @@ export function ClientsPage({ onNavigate }: ClientsPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading } = clientDb.useQuery({
     clients: { order: { name: 'asc' } },
   });
 
