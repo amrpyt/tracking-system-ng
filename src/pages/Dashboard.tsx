@@ -1,5 +1,6 @@
 import { useAuth } from '../lib/useAuth';
 import { clientDb } from '../lib/clientDb';
+import { Users } from 'lucide-react';
 
 export function Dashboard() {
   const { user, role } = useAuth();
@@ -9,14 +10,24 @@ export function Dashboard() {
     window.location.href = '/login';
   };
 
+  const handleUsersClick = () => {
+    window.location.href = '/admin/users';
+  };
+
   return (
     <div style={styles.container} dir="rtl">
       <header style={styles.header}>
         <h1 style={styles.title}>لوحة التحكم</h1>
         <div style={styles.userInfo}>
+          {role === 'admin' && (
+            <button onClick={handleUsersClick} style={styles.usersButton}>
+              <Users size={16} />
+              إدارة المستخدمين
+            </button>
+          )}
           <span style={styles.userEmail}>{user?.email}</span>
           <span style={styles.roleBadge}>
-            {role === 'employee' ? 'موظف' : 'مدير'}
+            {role === 'employee' ? 'موظف' : role === 'admin' ? 'مدير النظام' : 'مدير'}
           </span>
           <button onClick={handleLogout} style={styles.logoutButton}>
             تسجيل الخروج
@@ -70,6 +81,19 @@ const styles: Record<string, React.CSSProperties> = {
     backgroundColor: '#2563EB',
     color: '#FFFFFF',
     borderRadius: '12px',
+  },
+  usersButton: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    padding: '8px 14px',
+    fontSize: '14px',
+    fontWeight: 500,
+    color: '#FFFFFF',
+    backgroundColor: '#7C3AED',
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer',
   },
   logoutButton: {
     padding: '8px 14px',

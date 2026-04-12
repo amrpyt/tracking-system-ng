@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { clientDb } from './lib/clientDb';
 import { ErrorBoundary } from './lib/ErrorBoundary';
 import { LoginPage } from './pages/LoginPage';
@@ -9,10 +10,27 @@ import { PermitsPage } from './pages/PermitsPage';
 import { PermitDetailPage } from './pages/PermitDetailPage';
 import { DevicePermitFormPage } from './pages/DevicePermitFormPage';
 import { ExcavationPermitFormPage } from './pages/ExcavationPermitFormPage';
+import { UsersPage } from './pages/UsersPage';
 import { useRouter } from './lib/router';
 
 function AppRouter() {
+  const routes = useMemo(() => [
+    { path: '/', component: Dashboard },
+    { path: '/clients', component: ClientsPage },
+    { path: '/clients/:id', component: ClientProfilePage },
+    { path: '/dashboard', component: Dashboard },
+    { path: '/import', component: ImportPage },
+    { path: '/permits', component: PermitsPage },
+    { path: '/permits/device/new', component: DevicePermitFormPage },
+    { path: '/permits/device/:id', component: PermitDetailPage },
+    { path: '/permits/excavation/new', component: ExcavationPermitFormPage },
+    { path: '/permits/excavation/:id', component: PermitDetailPage },
+    { path: '/admin/users', component: UsersPage },
+  ], []);
+
+  // ALL hooks MUST be called before any conditional returns
   const { isLoading, user, error } = clientDb.useAuth();
+  const { currentPath, navigate } = useRouter(routes);
 
   if (isLoading) {
     return (
@@ -33,22 +51,6 @@ function AppRouter() {
   if (!user) {
     return <LoginPage />;
   }
-
-  // Define routes
-  const routes = [
-    { path: '/', component: Dashboard },
-    { path: '/clients', component: ClientsPage },
-    { path: '/clients/:id', component: ClientProfilePage },
-    { path: '/dashboard', component: Dashboard },
-    { path: '/import', component: ImportPage },
-    { path: '/permits', component: PermitsPage },
-    { path: '/permits/device/new', component: DevicePermitFormPage },
-    { path: '/permits/device/:id', component: PermitDetailPage },
-    { path: '/permits/excavation/new', component: ExcavationPermitFormPage },
-    { path: '/permits/excavation/:id', component: PermitDetailPage },
-  ];
-
-  const { currentPath, navigate } = useRouter(routes);
 
   // Find matching route
   const matchedRoute = routes.find((route) => {

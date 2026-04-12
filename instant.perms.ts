@@ -6,7 +6,7 @@ export default {
     allow: {
       view: 'auth.id != null',
       create: 'auth.id != null',
-      update: 'auth.id != null',
+      update: "'admin' in auth.ref('$user.role.type')",
     },
   },
   clients: {
