@@ -4,15 +4,18 @@ import { clientDb, id } from '../lib/clientDb';
 type AuthMode = 'login' | 'signup';
 type Step = 'email' | 'code' | 'role';
 
+const REMEMBER_EMAIL_KEY = 'remembered_email';
+
 export function LoginPage() {
   const [mode, setMode] = useState<AuthMode>('login');
   const [step, setStep] = useState<Step>('email');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => localStorage.getItem(REMEMBER_EMAIL_KEY) || '');
   const [code, setCode] = useState('');
   const [role, setRole] = useState<'employee' | 'manager'>('employee');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
+  const [rememberMe, setRememberMe] = useState(() => localStorage.getItem(REMEMBER_EMAIL_KEY) !== null);
 
   const handleSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,6 +24,11 @@ export function LoginPage() {
 
     try {
       await clientDb.auth.sendMagicCode({ email });
+      if (rememberMe) {
+        localStorage.setItem(REMEMBER_EMAIL_KEY, email);
+      } else {
+        localStorage.removeItem(REMEMBER_EMAIL_KEY);
+      }
       setCodeSent(true);
       setStep('code');
     } catch (err: any) {
@@ -143,6 +151,18 @@ export function LoginPage() {
                   autoComplete="email"
                   autoFocus
                 />
+              </div>
+
+              <div style={styles.field}>
+                <label style={styles.checkboxLabel}>
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    style={styles.checkbox}
+                  />
+                  <span style={styles.checkboxText}>تذكرني</span>
+                </label>
               </div>
 
               <button type="submit" style={styles.submitButton} disabled={isLoading}>
@@ -337,6 +357,22 @@ const styles: Record<string, React.CSSProperties> = {
     textDecoration: 'underline',
     padding: '4px',
     textAlign: 'center',
+  },
+  checkboxLabel: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    cursor: 'pointer',
+  },
+  checkbox: {
+    width: '18px',
+    height: '18px',
+    cursor: 'pointer',
+  },
+  checkboxText: {
+    fontSize: '14px',
+    color: '#08060d',
+    userSelect: 'none' as const,
   },
 };
 
