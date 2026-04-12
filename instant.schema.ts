@@ -5,6 +5,12 @@ import { i } from '@instantdb/core';
 
 const schema = i.schema({
   entities: {
+    // User roles: employee (full access) or manager (read-only)
+    // Role is set via extraFields during signup
+    $users: i.entity({
+      role: i.string().optional(),
+    }),
+
     // Clients - central entity linking to permits
     // D-04: name, plotNumber (indexed), area (indexed), notes
     clients: i.entity({

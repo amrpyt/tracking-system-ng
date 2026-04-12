@@ -1,60 +1,57 @@
 import { InstantProvider, useAuth } from '@instantdb/react';
 import { clientDb } from './lib/clientDb';
+import { LoginPage } from './pages/LoginPage';
+import { Dashboard } from './pages/Dashboard';
 
-// Auth-aware component that routes based on auth state
-function AuthRouter() {
+function AppRouter() {
   const { isLoading, user, error } = useAuth();
 
   if (isLoading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <p>Loading...</p>
+      <div style={styles.centered}>
+        <p style={styles.loadingText}>جارٍ التحميل...</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <p>Error: {error.message}</p>
+      <div style={styles.centered}>
+        <p style={styles.errorText}>حدث خطأ: {error.message}</p>
       </div>
     );
   }
 
   if (user) {
-    return <Dashboard user={user} />;
+    return <Dashboard />;
   }
 
-  return <Login />;
-}
-
-function Login() {
-  return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-      <div>
-        <h1>Engineering Office Tracker</h1>
-        <p>Login page - implementation in Phase 02</p>
-      </div>
-    </div>
-  );
-}
-
-function Dashboard({ user }: { user: { id: string; email?: string } }) {
-  return (
-    <div style={{ padding: '20px' }}>
-      <h1>Dashboard</h1>
-      <p>Welcome! Logged in as: {user.email || user.id}</p>
-      <p>Dashboard implementation in Phase 02</p>
-    </div>
-  );
+  return <LoginPage />;
 }
 
 function App() {
   return (
     <InstantProvider db={clientDb}>
-      <AuthRouter />
+      <AppRouter />
     </InstantProvider>
   );
 }
+
+const styles: Record<string, React.CSSProperties> = {
+  centered: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '100vh',
+  },
+  loadingText: {
+    fontSize: '16px',
+    color: '#6b6375',
+  },
+  errorText: {
+    fontSize: '16px',
+    color: '#DC2626',
+  },
+};
 
 export default App;
