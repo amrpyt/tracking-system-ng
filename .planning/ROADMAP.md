@@ -55,7 +55,10 @@
 3. Files (PDFs/photos) can be attached to device permits
 4. Files (PDFs/photos) can be attached to excavation permits
 
-**Plans:** TBD
+**Plans:** 1 plan
+
+Plans:
+- [ ] 02-01-PLAN.md — PermitDetailPage with inline checkpoint editing, file attachments, and activity log
 
 **UI hint:** yes
 
@@ -100,6 +103,6 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 0/3 | Not started | - |
-| 2. Status Updates | 0/2 | Not started | - |
+| 2. Status Updates | 0/1 | Not started | - |
 | 3. Dashboard | 0/2 | Not started | - |
 | 4. Refinements | 0/1 | Not started | - |
