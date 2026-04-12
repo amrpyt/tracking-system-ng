@@ -51,4 +51,7 @@ None.
 
 ## Session Continuity
 
+**Last Session:** Phase 1 context gathered
+**Resume File:** `.planning/phases/01-foundation/01-CONTEXT.md`
+
 Next action: `/gsd-plan-phase 1`
