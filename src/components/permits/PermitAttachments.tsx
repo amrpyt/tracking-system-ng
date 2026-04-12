@@ -3,6 +3,7 @@
 
 import { useState, useRef } from 'react';
 import { clientDb } from '../../lib/clientDb';
+import { useAuth } from '../../lib/useAuth';
 import { FileText, Image, Eye, Trash2 } from 'lucide-react';
 
 interface PermitAttachmentsProps {
@@ -12,7 +13,8 @@ interface PermitAttachmentsProps {
 }
 
 export function PermitAttachments({ permitId, permitType, editMode }: PermitAttachmentsProps) {
-  const { data } = useQuery({
+  const { user } = useAuth();
+  const { data } = clientDb.useQuery({
     permitFiles: {
       $: { where: { permitId, permitType } },
       file: {},
@@ -41,14 +43,14 @@ export function PermitAttachments({ permitId, permitType, editMode }: PermitAtta
 
         // Create PermitFile metadata and link to $files
         const permitFileId = clientDb.id();
-        clientDb.transact([
+        await clientDb.transact([
           clientDb.tx.permitFiles[permitFileId]
             .create({
               permitId,
               permitType,
               fileName: file.name,
               fileType: file.type,
-              uploadedBy: 'user', // TODO: wire to actual user when auth is complete
+              uploadedBy: user?.id || 'anonymous',
               uploadedAt: Date.now(),
             })
             .link({ file: fileEntity.id })
