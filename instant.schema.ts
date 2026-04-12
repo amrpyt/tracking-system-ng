@@ -60,6 +60,48 @@ const schema = i.schema({
       feePayment: i.string(),
       supervisionSubmit: i.string(),
     }),
+
+    // $files entity for file storage via InstantDB storage
+    $files: i.entity({
+      // Built-in fields: id, path, url, contentType, contentDisposition, serverCreatedAt
+    }),
+
+    // Activity log entries (append-only audit trail)
+    permitLogs: i.entity({
+      permitId: i.string().indexed(),
+      permitType: i.string(),
+      userId: i.string(),
+      userName: i.string(),
+      fieldName: i.string(),
+      fieldLabel: i.string(),
+      oldValue: i.string(),
+      newValue: i.string(),
+      timestamp: i.number().indexed(),
+    }),
+
+    // File attachment metadata (links to $files entity)
+    permitFiles: i.entity({
+      permitId: i.string(),
+      permitType: i.string(),
+      fileName: i.string(),
+      fileType: i.string(),
+      uploadedBy: i.string(),
+      uploadedAt: i.number(),
+    }),
+  },
+  links: {
+    permitFileToFile: {
+      forward: { on: 'permitFiles', has: 'one', label: 'file' },
+      reverse: { on: '$files', has: 'many', label: 'permitFiles' },
+    },
+    devicePermitToFiles: {
+      forward: { on: 'devicePermits', has: 'many', label: 'attachments' },
+      reverse: { on: 'permitFiles', has: 'one', label: 'devicePermit' },
+    },
+    excavationPermitToFiles: {
+      forward: { on: 'excavationPermits', has: 'many', label: 'attachments' },
+      reverse: { on: 'permitFiles', has: 'one', label: 'excavationPermit' },
+    },
   },
 });
 
