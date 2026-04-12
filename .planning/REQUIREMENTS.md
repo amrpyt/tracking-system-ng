@@ -79,11 +79,11 @@
 | DVP-01 | Phase 1 | Pending |
 | DVP-02 | Phase 2 | Pending |
 | DVP-03 | Phase 1 | Pending |
-| DVP-04 | Phase 4 | Pending |
+| DVP-04 | Phase 2 | Pending |
 | EXP-01 | Phase 1 | Pending |
 | EXP-02 | Phase 2 | Pending |
 | EXP-03 | Phase 1 | Pending |
-| EXP-04 | Phase 4 | Pending |
+| EXP-04 | Phase 2 | Pending |
 | IMPT-01 | Phase 1 | Pending |
 | IMPT-02 | Phase 1 | Pending |
 | IMPT-03 | Phase 1 | Pending |
@@ -93,10 +93,10 @@
 | DASH-04 | Phase 4 | Pending |
 
 **Coverage:**
-- v1 requirements: 21 total
-- Mapped to phases: 21
-- Unmapped: 0 ✓
+- v1 requirements: 22 total
+- Mapped to phases: 22
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-04-12*
-*Last updated: 2026-04-12 after research synthesis*
+*Last updated: 2026-04-12 after roadmap creation*
