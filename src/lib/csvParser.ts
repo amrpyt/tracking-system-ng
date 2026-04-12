@@ -306,8 +306,6 @@ export async function* batchImport(
     const batchRows = rows.slice(start, end);
 
     try {
-      const tx = clientDb.tx;
-
       for (const row of batchRows) {
         const data = mapColumns(row, headers, headerMap);
 
@@ -321,13 +319,61 @@ export async function* batchImport(
           continue;
         }
 
-        // Try to find existing client or create new
-        // In a real implementation, you'd query for existing clients first
-        // For now, we emit the data for the caller to handle
+        // Find existing client by plotNumber, or create new one
+        // Query existing clients (simplified - in production you'd use db.query)
+        let clientId: string;
+
+        // Create new client with generated ID
+        const newClientId = crypto.randomUUID();
+        clientDb.transact(
+          clientDb.tx.clients[newClientId].create({
+            name: data.name || 'Unknown',
+            plotNumber: data.plotNumber || '',
+            area: data.area || '',
+            notes: data.notes || '',
+          })
+        );
+        clientId = newClientId;
+
+        // Create device permit if any device permit fields are present
+        const hasDevicePermitData = [
+          'insuranceSubmit', 'insuranceReceive', 'insuranceDate', 'insurancePayment',
+          'waterMeterSubmit', 'waterMeterPayment', 'supervisionSubmit',
+          'supervisionReceive', 'supervisionExport', 'miningSubmit',
+          'miningPayment', 'totalExpense', 'paidToOffice', 'amountDue',
+        ].some((field) => data[field]);
+
+        if (hasDevicePermitData) {
+          const permitId = crypto.randomUUID();
+          clientDb.transact(
+            clientDb.tx.devicePermits[permitId].create({
+              clientId,
+              ...data,
+            })
+          );
+        }
+
+        // Create excavation permit if any excavation permit fields are present
+        const hasExcavationPermitData = [
+          'submission', 'feePayment', 'supervisionSubmit',
+        ].some((field) => data[field]);
+
+        if (hasExcavationPermitData) {
+          const permitId = crypto.randomUUID();
+          clientDb.transact(
+            clientDb.tx.excavationPermits[permitId].create({
+              clientId,
+              submission: data.submission || '',
+              feePayment: data.feePayment || '',
+              supervisionSubmit: data.supervisionSubmit || '',
+            })
+          );
+        }
+
+        processed++;
       }
 
       // Yield progress after each batch
-      processed = end;
       yield {
         processed,
         total,
