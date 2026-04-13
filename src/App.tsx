@@ -3,6 +3,7 @@ import { useAuth } from './lib/useAuth';
 import { ErrorBoundary } from './lib/ErrorBoundary';
 import { LoginPage } from './pages/LoginPage';
 import { Dashboard } from './pages/Dashboard';
+import { DashboardPage } from './pages/DashboardPage';
 import { ClientsPage } from './pages/ClientsPage';
 import { ClientProfilePage } from './pages/ClientProfilePage';
 import { ImportPage } from './pages/ImportPage';
@@ -60,8 +61,9 @@ function AppRouter() {
   const renderPage = () => {
     switch (matchedRoute?.path) {
       case '/':
-      case '/dashboard':
         return <Dashboard onNavigate={navigate} />;
+      case '/dashboard':
+        return <DashboardPage onNavigate={navigate} />;
       case '/clients':
         return <ClientsPage onNavigate={navigate} />;
       case '/clients/:id':

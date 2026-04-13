@@ -7,6 +7,7 @@ import {
   Upload,
   UserCog,
   LogOut,
+  Home,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -15,7 +16,8 @@ interface SidebarProps {
 }
 
 const navItems = [
-  { path: '/', label: 'لوحة التحكم', icon: LayoutDashboard },
+  { path: '/dashboard', label: 'لوحة التحكم', icon: LayoutDashboard },
+  { path: '/', label: 'الرئيسية', icon: Home },
   { path: '/clients', label: 'العملاء', icon: Users },
   { path: '/permits', label: 'الأذونات', icon: FileText },
   { path: '/import', label: 'استيراد CSV', icon: Upload },
