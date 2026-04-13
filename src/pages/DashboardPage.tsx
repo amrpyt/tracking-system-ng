@@ -1,0 +1,342 @@
+import { useEffect, useState, useMemo } from 'react';
+import { FileText, ArrowUp, ArrowDown } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../lib/useAuth';
+import type { DevicePermitRecord, ExcavationPermitRecord, ClientRecord } from '../lib/types';
+
+interface DashboardPageProps {
+  onNavigate?: (path: string) => void;
+}
+
+type SortColumn = 'clientName' | 'type' | 'area' | 'status' | 'createdAt';
+type SortDirection = 'asc' | 'desc';
+
+interface UnifiedPermit {
+  id: string;
+  type: 'device' | 'excavation';
+  clientName: string;
+  plotNumber: string;
+  area: string;
+  status: 'مكتمل' | 'قيد العمل';
+  createdAt: string;
+  client_id: string;
+}
+
+function computeDeviceStatus(permit: DevicePermitRecord): 'مكتمل' | 'قيد العمل' {
+  const checkpoints = [
+    permit.insurance_submit,
+    permit.supervision_submit,
+    permit.mining_submit,
+  ];
+  const allYes = checkpoints.every((v) => v === 'yes');
+  return allYes ? 'مكتمل' : 'قيد العمل';
+}
+
+function computeExcavationStatus(permit: ExcavationPermitRecord): 'مكتمل' | 'قيد العمل' {
+  const checkpoints = [
+    permit.submission,
+    permit.fee_payment,
+    permit.supervision_submit,
+  ];
+  const allYes = checkpoints.every((v) => v === 'yes');
+  return allYes ? 'مكتمل' : 'قيد العمل';
+}
+
+function formatDate(dateStr?: string): string {
+  if (!dateStr) return '—';
+  try {
+    return dateStr.split('T')[0];
+  } catch {
+    return dateStr;
+  }
+}
+
+export function DashboardPage({ onNavigate }: DashboardPageProps) {
+  const { role: userRole } = useAuth();
+  const [devicePermits, setDevicePermits] = useState<DevicePermitRecord[]>([]);
+  const [excavationPermits, setExcavationPermits] = useState<ExcavationPermitRecord[]>([]);
+  const [clients, setClients] = useState<ClientRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [sortColumn, setSortColumn] = useState<SortColumn>('clientName');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const [dpRes, epRes, cRes] = await Promise.all([
+        supabase.from('device_permits').select('*'),
+        supabase.from('excavation_permits').select('*'),
+        supabase.from('clients').select('*'),
+      ]);
+
+      if (!dpRes.error) setDevicePermits(dpRes.data as DevicePermitRecord[]);
+      if (!epRes.error) setExcavationPermits(epRes.data as ExcavationPermitRecord[]);
+      if (!cRes.error) setClients(cRes.data as ClientRecord[]);
+      setIsLoading(false);
+    };
+
+    fetchData();
+  }, []);
+
+  const clientMap = useMemo(() => {
+    const map = new Map<string, ClientRecord>();
+    clients.forEach((c) => map.set(c.id, c));
+    return map;
+  }, [clients]);
+
+  const unifiedPermits = useMemo<UnifiedPermit[]>(() => {
+    const deviceItems: UnifiedPermit[] = devicePermits.map((p) => {
+      const client = clientMap.get(p.client_id);
+      return {
+        id: p.id,
+        type: 'device',
+        clientName: client?.name || '—',
+        plotNumber: client?.plot_number || '—',
+        area: client?.area || '—',
+        status: computeDeviceStatus(p),
+        createdAt: formatDate(p.created_at),
+        client_id: p.client_id,
+      };
+    });
+
+    const excavationItems: UnifiedPermit[] = excavationPermits.map((p) => {
+      const client = clientMap.get(p.client_id);
+      return {
+        id: p.id,
+        type: 'excavation',
+        clientName: client?.name || '—',
+        plotNumber: client?.plot_number || '—',
+        area: client?.area || '—',
+        status: computeExcavationStatus(p),
+        createdAt: formatDate(p.created_at),
+        client_id: p.client_id,
+      };
+    });
+
+    return [...deviceItems, ...excavationItems];
+  }, [devicePermits, excavationPermits, clientMap]);
+
+  const sortedPermits = useMemo(() => {
+    const sorted = [...unifiedPermits];
+    sorted.sort((a, b) => {
+      let cmp = 0;
+      switch (sortColumn) {
+        case 'clientName':
+          cmp = a.clientName.localeCompare(b.clientName, 'ar');
+          break;
+        case 'type':
+          cmp = a.type.localeCompare(b.type);
+          break;
+        case 'area':
+          cmp = a.area.localeCompare(b.area, 'ar');
+          break;
+        case 'status':
+          cmp = a.status.localeCompare(b.status, 'ar');
+          break;
+        case 'createdAt':
+          cmp = (a.createdAt || '').localeCompare(b.createdAt || '');
+          break;
+      }
+      return sortDirection === 'asc' ? cmp : -cmp;
+    });
+    return sorted;
+  }, [unifiedPermits, sortColumn, sortDirection]);
+
+  const handleSort = (column: SortColumn) => {
+    if (sortColumn === column) {
+      setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortColumn(column);
+      setSortDirection('asc');
+    }
+  };
+
+  const navigateTo = (path: string) => {
+    onNavigate?.(path);
+  };
+
+  const handleRowClick = (permit: UnifiedPermit) => {
+    const path = `/permits/${permit.type}/${permit.id}`;
+    navigateTo(path);
+  };
+
+  const deviceCount = devicePermits.length;
+  const excavationCount = excavationPermits.length;
+  const totalCount = deviceCount + excavationCount;
+
+  const SortIcon = ({ column }: { column: SortColumn }) => {
+    if (sortColumn !== column) return null;
+    return sortDirection === 'asc' ? (
+      <ArrowUp size={14} style={styles.sortIcon} />
+    ) : (
+      <ArrowDown size={14} style={styles.sortIcon} />
+    );
+  };
+
+  return (
+    <div style={styles.container}>
+      <header className="page-header">
+        <h1 className="page-title">لوحة التحكم</h1>
+        <span style={styles.subtitle}>
+          إجمالي التصاريح: {totalCount} (جهاز: {deviceCount}، حفر: {excavationCount})
+        </span>
+      </header>
+
+      <main className="page-content">
+        {isLoading ? (
+          <div style={styles.loadingContainer}>
+            <div className="spinner" />
+          </div>
+        ) : sortedPermits.length === 0 ? (
+          <div className="empty-state">
+            <FileText size={48} className="empty-state-icon" />
+            <h2 className="empty-state-title">لا توجد تصاريح</h2>
+            <p className="empty-state-body">
+              لم يتم إضافة أي تصاريح بعد.
+            </p>
+          </div>
+        ) : (
+          <div style={styles.tableWrapper}>
+            <table style={styles.table}>
+              <thead>
+                <tr>
+                  <th style={styles.th} onClick={() => handleSort('clientName')}>
+                    <span style={styles.thContent}>
+                      العميل
+                      <SortIcon column="clientName" />
+                    </span>
+                  </th>
+                  <th style={styles.th} onClick={() => handleSort('type')}>
+                    <span style={styles.thContent}>
+                      النوع
+                      <SortIcon column="type" />
+                    </span>
+                  </th>
+                  <th style={styles.th} onClick={() => handleSort('area')}>
+                    <span style={styles.thContent}>
+                      المنطقة
+                      <SortIcon column="area" />
+                    </span>
+                  </th>
+                  <th style={styles.th} onClick={() => handleSort('status')}>
+                    <span style={styles.thContent}>
+                      الحالة
+                      <SortIcon column="status" />
+                    </span>
+                  </th>
+                  <th style={styles.th} onClick={() => handleSort('createdAt')}>
+                    <span style={styles.thContent}>
+                      التاريخ
+                      <SortIcon column="createdAt" />
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedPermits.map((permit, index) => (
+                  <tr
+                    key={`${permit.type}-${permit.id}`}
+                    style={{
+                      ...styles.tr,
+                      ...(index % 2 === 1 ? styles.trOdd : {}),
+                    }}
+                    onClick={() => handleRowClick(permit)}
+                  >
+                    <td style={styles.td}>
+                      <span style={styles.clientName}>{permit.clientName}</span>
+                    </td>
+                    <td style={styles.td}>
+                      <span
+                        className={
+                          permit.type === 'device'
+                            ? 'badge badge-success'
+                            : 'badge badge-info'
+                        }
+                      >
+                        {permit.type === 'device' ? 'جهاز' : 'حفر'}
+                      </span>
+                    </td>
+                    <td style={styles.td}>{permit.area}</td>
+                    <td style={styles.td}>
+                      <span
+                        className={`badge ${
+                          permit.status === 'مكتمل'
+                            ? 'badge-success'
+                            : 'badge-warning'
+                        }`}
+                      >
+                        {permit.status}
+                      </span>
+                    </td>
+                    <td style={styles.td}>{permit.createdAt}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+const styles: Record<string, React.CSSProperties> = {
+  container: {
+    minHeight: '100vh',
+    backgroundColor: 'var(--bg)',
+  },
+  subtitle: {
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text)',
+  },
+  loadingContainer: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 'var(--space-12)',
+  },
+  tableWrapper: {
+    overflowX: 'auto',
+  },
+  table: {
+    width: '100%',
+    borderCollapse: 'collapse',
+    fontSize: 'var(--text-sm)',
+  },
+  th: {
+    padding: 'var(--space-3) var(--space-4)',
+    textAlign: 'right',
+    fontWeight: 600,
+    color: 'var(--text-h)',
+    backgroundColor: 'var(--bg)',
+    borderBottom: '2px solid var(--border)',
+    cursor: 'pointer',
+    userSelect: 'none',
+    whiteSpace: 'nowrap',
+  },
+  thContent: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'var(--space-2)',
+  },
+  sortIcon: {
+    color: 'var(--accent)',
+  },
+  tr: {
+    cursor: 'pointer',
+    transition: 'background-color var(--transition-fast)',
+  },
+  trOdd: {
+    backgroundColor: 'rgba(0, 0, 0, 0.02)',
+  },
+  td: {
+    padding: 'var(--space-3) var(--space-4)',
+    borderBottom: '1px solid var(--border)',
+    color: 'var(--text)',
+  },
+  clientName: {
+    fontWeight: 500,
+    color: 'var(--text-h)',
+  },
+};
+
+export default DashboardPage;
