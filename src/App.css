@@ -1,13 +1,13 @@
 /* App-level layout styles */
 .app-layout {
   display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
-  grid-template-areas: "sidebar content";
+  grid-template-columns: 1fr var(--sidebar-width);
+  grid-template-areas: "content sidebar";
   width: 100%;
   min-height: 100vh;
 }
 
-/* RTL: sidebar on right (grid areas: sidebar first, content second) */
+/* RTL: sidebar on right (grid areas: content first, sidebar second) */
 .main-content {
   grid-area: content;
   min-height: 100vh;
