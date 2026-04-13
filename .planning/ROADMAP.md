@@ -171,12 +171,11 @@ Plans:
 1. Client account statement shows expense vs received for each permit
 2. Dashboard displays category-level progress bars (Insurance, Excavation, Supervision)
 
-**Plans:** 3 plans
+**Plans:** 2 plans
 
 Plans:
-- [ ] 02.1-01-PLAN.md — Wave 1: Package swap, Supabase client, SQL migrations, useAuth rewrite, types snake_case, App.tsx
-- [ ] 02.1-02-PLAN.md — Wave 2: Migrate all pages/components (LoginPage, Sidebar, ClientForm, ActivityLog, PermitAttachments, 7 query pages)
-- [ ] 02.1-03-PLAN.md — Wave 3: Delete InstantDB files, update csvParser, BLOCKING schema push checkpoint, final verification
+- [x] 04-01-PLAN.md — Account statement section on ClientProfilePage (financial breakdown per permit, running balance)
+- [x] 04-02-PLAN.md — Progress bar summary cards on DashboardPage header (Insurance, Excavation, Supervision)
 
 ---
 
@@ -184,10 +183,10 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 3/3 | ✅ Complete | 2026-04-13 |
-| 2. Status Updates | 1/1 | ✅ Complete | 2026-04-13 |
-| 2.1 Supabase Migration | 3/3 | ✅ Complete | 2026-04-13 |
-| 3. Dashboard | 3/3 | ✅ Complete | 2026-04-13 |
-| 3.1 UI Refinement | 1/1 | ✅ Complete | 2026-04-13 |
+| 1. Foundation | 3/3 | Complete | 2026-04-13 |
+| 2. Status Updates | 1/1 | Complete | 2026-04-13 |
+| 2.1 Supabase Migration | 3/3 | Complete | 2026-04-13 |
+| 3. Dashboard | 3/3 | Complete | 2026-04-13 |
+| 3.1 UI Refinement | 1/1 | Complete | 2026-04-13 |
 | 3.2 Mobile + HeroUI | 0/2 | Not started | - |
-| 4. Refinements | 0/1 | Not started | - |
+| 4. Refinements | 0/2 | Not started | - |
