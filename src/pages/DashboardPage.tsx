@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { FileText, ArrowUp, ArrowDown, Search, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { DevicePermitRecord, ExcavationPermitRecord, ClientRecord } from '../lib/types';
+import { Button, Input, Select, ListBox } from '@heroui/react';
 
 interface DashboardPageProps {
   onNavigate?: (path: string) => void;
@@ -281,13 +282,13 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           <div style={styles.tableWrapper}>
             <div style={styles.searchContainer}>
               <Search size={18} style={styles.searchIcon} />
-              <input
+              <Input
                 type="text"
-                className="input"
+                className="w-full"
                 style={styles.searchInput}
                 placeholder="بحث بالاسم أو رقم القطعة..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
               />
               {searchQuery && (
                 <button
@@ -301,55 +302,68 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </div>
             <div style={styles.filterRow} className="filter-row">
               <div style={styles.filterGroup}>
-                <button
-                  className={`btn btn-sm ${typeFilter === 'all' ? 'btn-secondary' : 'btn-outline'}`}
-                  onClick={() => setTypeFilter('all')}
+                <Button
+                  size="sm"
+                  variant={(typeFilter === 'all' ? 'primary' : 'outline') as 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'}
+                  onPress={() => setTypeFilter('all')}
                 >
                   الكل ({totalCount})
-                </button>
-                <button
-                  className={`btn btn-sm ${typeFilter === 'device' ? 'btn-secondary' : 'btn-outline'}`}
-                  onClick={() => setTypeFilter('device')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant={(typeFilter === 'device' ? 'primary' : 'outline') as 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'}
+                  onPress={() => setTypeFilter('device')}
                 >
                   جهاز ({deviceFilteredCount})
-                </button>
-                <button
-                  className={`btn btn-sm ${typeFilter === 'excavation' ? 'btn-secondary' : 'btn-outline'}`}
-                  onClick={() => setTypeFilter('excavation')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant={(typeFilter === 'excavation' ? 'primary' : 'outline') as 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'}
+                  onPress={() => setTypeFilter('excavation')}
                 >
                   حفر ({excavationFilteredCount})
-                </button>
+                </Button>
               </div>
-              <select
-                className="select"
+              <Select
+                className="w-full"
                 style={styles.areaSelect}
                 value={areaFilter}
-                onChange={(e) => setAreaFilter(e.target.value)}
+                onChange={(val) => setAreaFilter(String(val ?? 'all'))}
               >
-                <option value="all">كل المناطق</option>
-                {distinctAreas.map((area) => (
-                  <option key={area} value={area}>{area}</option>
-                ))}
-              </select>
+                <Select.Trigger>
+                  <Select.Value />
+                </Select.Trigger>
+                <Select.Popover>
+                  <ListBox>
+                    <ListBox.Item key="all">كل المناطق</ListBox.Item>
+                    {distinctAreas.map((area) => (
+                      <ListBox.Item key={area}>{area}</ListBox.Item>
+                    ))}
+                  </ListBox>
+                </Select.Popover>
+              </Select>
               <div style={styles.filterGroup}>
-                <button
-                  className={`btn btn-sm ${statusFilter === 'all' ? 'btn-secondary' : 'btn-outline'}`}
-                  onClick={() => setStatusFilter('all')}
+                <Button
+                  size="sm"
+                  variant={(statusFilter === 'all' ? 'primary' : 'outline') as 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'}
+                  onPress={() => setStatusFilter('all')}
                 >
                   الكل ({totalCount})
-                </button>
-                <button
-                  className={`btn btn-sm ${statusFilter === 'completed' ? 'btn-secondary' : 'btn-outline'}`}
-                  onClick={() => setStatusFilter('completed')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant={(statusFilter === 'completed' ? 'primary' : 'outline') as 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'}
+                  onPress={() => setStatusFilter('completed')}
                 >
                   مكتمل ({completedCount})
-                </button>
-                <button
-                  className={`btn btn-sm ${statusFilter === 'in_progress' ? 'btn-secondary' : 'btn-outline'}`}
-                  onClick={() => setStatusFilter('in_progress')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant={(statusFilter === 'in_progress' ? 'primary' : 'outline') as 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'}
+                  onPress={() => setStatusFilter('in_progress')}
                 >
                   قيد العمل ({inProgressCount})
-                </button>
+                </Button>
               </div>
             </div>
             <table style={styles.table}>
@@ -436,23 +450,25 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </table>
             {totalPages > 1 && (
               <div style={styles.paginationContainer}>
-                <button
-                  className="btn btn-sm btn-outline"
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onPress={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  isDisabled={currentPage === 1}
                 >
                   السابق
-                </button>
+                </Button>
                 <span style={styles.paginationInfo}>
                   صفحة {currentPage} من {totalPages}
                 </span>
-                <button
-                  className="btn btn-sm btn-outline"
-                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onPress={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  isDisabled={currentPage === totalPages}
                 >
                   التالي
-                </button>
+                </Button>
               </div>
             )}
           </div>

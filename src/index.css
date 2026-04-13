@@ -1,10 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+@import "@heroui/styles";
+
 /* ============================================
    DESIGN TOKENS — NG-Mohamed Tracking System
    Refined Industrial: Charcoal + Warm Amber
    ============================================ */
 
+@theme {
+  /* Stone palette */
+  --color-stone-50: #f7f6f3;
+  --color-stone-100: #eeece8;
+  --color-stone-200: #dedad4;
+  --color-stone-300: #c5c1b8;
+  --color-stone-500: #8a857a;
+  --color-stone-700: #4a4640;
+  --color-stone-800: #2e2b27;
+  --color-stone-900: #1a1815;
+
+  /* Amber accent */
+  --color-amber: #c8973e;
+  --color-amber-light: #e8c076;
+  --color-amber-dark: #a07830;
+
+  /* Fonts */
+  --font-sans: 'Tajawal', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+}
+
 /* ── Google Fonts ─────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+/* (Fonts loaded via @import at top of file) */
 
 /* ── Spacing Scale ────────────────────────── */
 :root {

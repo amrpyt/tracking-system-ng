@@ -10,6 +10,7 @@ import { PermitAttachments } from '../components/permits/PermitAttachments';
 import { ActivityLog } from '../components/permits/ActivityLog';
 import { FIELD_LABELS } from '../lib/fieldLabels';
 import { Edit, X, Save, ChevronRight } from 'lucide-react';
+import { Button } from '@heroui/react';
 
 interface PermitDetailPageProps {
   id?: string;
@@ -144,9 +145,9 @@ export function PermitDetailPage({ id: permitId, type: permitType, onNavigate }:
     return (
       <div style={styles.container}>
         <header className="page-header">
-          <button className="btn btn-ghost" onClick={() => navigateTo('/permits')}>
+          <Button isIconOnly size="sm" variant="ghost" onPress={() => navigateTo('/permits')}>
             <ChevronRight size={20} />
-          </button>
+          </Button>
           <h1 className="page-title">جارٍ التحميل...</h1>
         </header>
       </div>
@@ -157,9 +158,9 @@ export function PermitDetailPage({ id: permitId, type: permitType, onNavigate }:
     return (
       <div style={styles.container}>
         <header className="page-header">
-          <button className="btn btn-ghost" onClick={() => navigateTo('/permits')}>
+          <Button isIconOnly size="sm" variant="ghost" onPress={() => navigateTo('/permits')}>
             <ChevronRight size={20} />
-          </button>
+          </Button>
           <h1 className="page-title">التصريح غير موجود</h1>
         </header>
       </div>
@@ -188,25 +189,25 @@ export function PermitDetailPage({ id: permitId, type: permitType, onNavigate }:
   return (
     <div style={styles.container}>
       <header className="page-header">
-        <button className="btn btn-ghost" onClick={() => navigateTo('/permits')}>
+        <Button isIconOnly size="sm" variant="ghost" onPress={() => navigateTo('/permits')}>
           <ChevronRight size={20} />
-        </button>
+        </Button>
         <h1 className="page-title">{pageTitle}</h1>
         {!editMode ? (
-          <button className="btn btn-secondary" onClick={handleEdit}>
+          <Button size="sm" variant="outline" onPress={handleEdit}>
             <Edit size={16} />
             تعديل
-          </button>
+          </Button>
         ) : (
           <div style={styles.editActions}>
-            <button className="btn btn-outline" onClick={handleCancel}>
+            <Button size="sm" variant="outline" onPress={handleCancel}>
               <X size={16} />
               إلغاء
-            </button>
-            <button className="btn btn-primary" onClick={handleSave} disabled={isSaving}>
+            </Button>
+            <Button size="sm" variant="primary" onPress={handleSave} isDisabled={isSaving}>
               <Save size={16} />
               {isSaving ? 'جارٍ الحفظ...' : 'حفظ'}
-            </button>
+            </Button>
           </div>
         )}
       </header>
