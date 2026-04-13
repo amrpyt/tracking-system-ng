@@ -4,7 +4,7 @@ interface ClientCardProps {
   client: {
     id: string;
     name: string;
-    plotNumber: string;
+    plot_number: string;
     area: string;
     notes?: string;
   };
@@ -13,15 +13,21 @@ interface ClientCardProps {
 
 export function ClientCard({ client, onClick }: ClientCardProps) {
   return (
-    <div style={styles.card} onClick={onClick} role="button" tabIndex={0}>
+    <div
+      style={styles.card}
+      className="card card-interactive"
+      onClick={onClick}
+      role="button"
+      tabIndex={0}
+    >
       <div style={styles.content}>
         <h3 style={styles.name}>{client.name}</h3>
         <div style={styles.details}>
-          <span style={styles.detailItem}>
+          <span className="badge badge-info">
             <span style={styles.detailLabel}>رقم القطعة:</span>
-            <span style={styles.detailValue}>{client.plotNumber}</span>
+            <span style={styles.detailValue}>{client.plot_number}</span>
           </span>
-          <span style={styles.detailItem}>
+          <span className="badge badge-neutral">
             <span style={styles.detailLabel}>المنطقة:</span>
             <span style={styles.detailValue}>{client.area}</span>
           </span>
@@ -30,7 +36,7 @@ export function ClientCard({ client, onClick }: ClientCardProps) {
           <p style={styles.notes}>{client.notes}</p>
         )}
       </div>
-      <ChevronLeft size={20} color="#94A3B8" style={styles.chevron} />
+      <ChevronLeft size={20} style={styles.chevron} />
     </div>
   );
 }
@@ -40,57 +46,45 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
-    borderRadius: '12px',
-    padding: '16px',
-    cursor: 'pointer',
-    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-    transition: 'box-shadow 0.15s, transform 0.15s',
-    border: '1px solid #E5E4E7',
+    padding: 'var(--space-4) var(--space-5)',
+    textAlign: 'right',
   },
   content: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '8px',
+    gap: 'var(--space-3)',
     flex: 1,
   },
   name: {
-    fontSize: '16px',
+    fontSize: 'var(--text-base)',
     fontWeight: 600,
-    color: '#08060d',
+    color: 'var(--text-h)',
     margin: 0,
-    textAlign: 'right' as const,
   },
   details: {
     display: 'flex',
-    gap: '16px',
+    gap: 'var(--space-2)',
     flexWrap: 'wrap' as const,
   },
-  detailItem: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px',
-  },
   detailLabel: {
-    fontSize: '12px',
-    color: '#6b6375',
+    fontSize: 'var(--text-xs)',
+    opacity: 0.8,
   },
   detailValue: {
-    fontSize: '12px',
-    color: '#2563EB',
-    fontWeight: 500,
+    fontSize: 'var(--text-xs)',
+    fontWeight: 600,
     fontFeatureSettings: 'tabular-nums',
   },
   notes: {
-    fontSize: '12px',
-    color: '#6b6375',
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text)',
     margin: 0,
-    textAlign: 'right' as const,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap' as const,
   },
   chevron: {
+    color: 'var(--text)',
     flexShrink: 0,
   },
 };

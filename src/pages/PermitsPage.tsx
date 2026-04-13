@@ -1,6 +1,9 @@
-import { useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Plus, Search, FileText } from 'lucide-react';
 import { CheckpointBadge } from '../components/permits/CheckpointBadge';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../lib/useAuth';
+import type { DevicePermitRecord, ExcavationPermitRecord, ClientRecord } from '../lib/types';
 
 interface PermitsPageProps {
   onNavigate?: (path: string) => void;
@@ -10,206 +13,188 @@ type FilterTab = 'all' | 'device' | 'excavation';
 
 export function PermitsPage({ onNavigate }: PermitsPageProps) {
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [devicePermits, setDevicePermits] = useState<DevicePermitRecord[]>([]);
+  const [excavationPermits, setExcavationPermits] = useState<ExcavationPermitRecord[]>([]);
+  const [clients, setClients] = useState<ClientRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Query all permits and clients
-  const { data } = clientDb.useQuery({
-    devicePermits: {},
-    excavationPermits: {},
-    clients: {},
-  });
+  const { role: userRole } = useAuth();
+  const isManager = userRole === 'manager';
 
-  const devicePermits = data?.devicePermits || [];
-  const excavationPermits = data?.excavationPermits || [];
-  const clients = data?.clients || [];
+  useEffect(() => {
+    const fetchData = async () => {
+      const [dpRes, epRes, cRes] = await Promise.all([
+        supabase.from('device_permits').select('*'),
+        supabase.from('excavation_permits').select('*'),
+        supabase.from('clients').select('*'),
+      ]);
+
+      if (!dpRes.error) setDevicePermits(dpRes.data as DevicePermitRecord[]);
+      if (!epRes.error) setExcavationPermits(epRes.data as ExcavationPermitRecord[]);
+      if (!cRes.error) setClients(cRes.data as ClientRecord[]);
+      setIsLoading(false);
+    };
+
+    fetchData();
+  }, []);
 
   const navigateTo = (path: string) => {
-    if (onNavigate) {
-      onNavigate(path);
-    } else {
-      window.location.hash = path;
-    }
+    onNavigate?.(path);
   };
 
-  // Build client lookup map
-  const clientMap = new Map<string, { name: string; plotNumber: string; area: string }>();
-  clients.forEach((client: any) => {
+  const clientMap = new Map<string, { name: string; plot_number: string; area: string }>();
+  clients.forEach((client) => {
     clientMap.set(client.id, {
       name: client.name,
-      plotNumber: client.plotNumber,
+      plot_number: client.plot_number,
       area: client.area,
     });
   });
 
-  // Filter permits based on active tab and search term
-  const filteredDevicePermits = devicePermits.filter((permit: any) => {
+  const filteredDevicePermits = devicePermits.filter((permit) => {
     if (activeTab !== 'all' && activeTab !== 'device') return false;
-    const client = clientMap.get(permit.clientId);
+    const client = clientMap.get(permit.client_id);
     const matchesSearch =
-      !searchTerm ||
-      (client?.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (client?.plotNumber || '').toLowerCase().includes(searchTerm.toLowerCase());
+      !searchQuery ||
+      (client?.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (client?.plot_number || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesSearch;
   });
 
-  const filteredExcavationPermits = excavationPermits.filter((permit: any) => {
+  const filteredExcavationPermits = excavationPermits.filter((permit) => {
     if (activeTab !== 'all' && activeTab !== 'excavation') return false;
-    const client = clientMap.get(permit.clientId);
+    const client = clientMap.get(permit.client_id);
     const matchesSearch =
-      !searchTerm ||
-      (client?.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (client?.plotNumber || '').toLowerCase().includes(searchTerm.toLowerCase());
+      !searchQuery ||
+      (client?.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (client?.plot_number || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesSearch;
   });
 
   const totalPermits = filteredDevicePermits.length + filteredExcavationPermits.length;
 
   return (
-    <div style={styles.container} dir="rtl">
-      <header style={styles.header}>
-        <h1 style={styles.title}>التصاريح</h1>
-        <div style={styles.actions}>
-          <button
-            onClick={() => navigateTo('#/permits/device/new')}
-            style={styles.addButton}
-          >
-            <Plus size={18} />
-            إضافة تصريح جهاز
-          </button>
-          <button
-            onClick={() => navigateTo('#/permits/excavation/new')}
-            style={styles.addButtonSecondary}
-          >
-            <Plus size={18} />
-            إضافة تصريح حفر
-          </button>
-        </div>
+    <div style={styles.container}>
+      <header className="page-header">
+        <h1 className="page-title">التصاريح</h1>
+        {!isManager && (
+          <div style={styles.actions}>
+            <button
+              className="btn btn-secondary"
+              onClick={() => navigateTo('/permits/device/new')}
+            >
+              <Plus size={18} />
+              إضافة تصريح جهاز
+            </button>
+            <button
+              className="btn btn-outline"
+              onClick={() => navigateTo('/permits/excavation/new')}
+            >
+              <Plus size={18} />
+              إضافة تصريح حفر
+            </button>
+          </div>
+        )}
       </header>
 
       <div style={styles.controls}>
-        {/* Search */}
-        <div style={styles.searchWrapper}>
+        <div style={styles.searchContainer}>
           <Search size={18} style={styles.searchIcon} />
           <input
             type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="بحث بالاسم أو رقم القطعة..."
+            className="input"
             style={styles.searchInput}
+            placeholder="بحث بالاسم أو رقم القطعة..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
 
-        {/* Filter Tabs */}
         <div style={styles.tabs}>
           <button
+            className={`btn btn-sm ${activeTab === 'all' ? 'btn-secondary' : 'btn-outline'}`}
             onClick={() => setActiveTab('all')}
-            style={{
-              ...styles.tab,
-              ...(activeTab === 'all' ? styles.tabActive : {}),
-            }}
           >
             الكل ({devicePermits.length + excavationPermits.length})
           </button>
           <button
+            className={`btn btn-sm ${activeTab === 'device' ? 'btn-secondary' : 'btn-outline'}`}
             onClick={() => setActiveTab('device')}
-            style={{
-              ...styles.tab,
-              ...(activeTab === 'device' ? styles.tabActive : {}),
-            }}
           >
             جهاز ({devicePermits.length})
           </button>
           <button
+            className={`btn btn-sm ${activeTab === 'excavation' ? 'btn-secondary' : 'btn-outline'}`}
             onClick={() => setActiveTab('excavation')}
-            style={{
-              ...styles.tab,
-              ...(activeTab === 'excavation' ? styles.tabActive : {}),
-            }}
           >
             حفر ({excavationPermits.length})
           </button>
         </div>
       </div>
 
-      <main style={styles.main}>
-        {totalPermits === 0 ? (
-          <div style={styles.emptyState}>
-            <p style={styles.emptyHeading}>لا توجد بيانات</p>
-            <p style={styles.emptyBody}>
+      <main className="page-content">
+        {isLoading ? (
+          <div style={styles.loadingContainer}>
+            <div className="spinner" />
+          </div>
+        ) : totalPermits === 0 ? (
+          <div className="empty-state">
+            <FileText size={48} className="empty-state-icon" />
+            <h2 className="empty-state-title">لا توجد بيانات</h2>
+            <p className="empty-state-body">
               ابدأ بإضافة تصريح جديد أو استيراد بيانات من ملف CSV.
             </p>
           </div>
         ) : (
           <div style={styles.grid}>
-            {/* Device Permits */}
-            {filteredDevicePermits.map((permit: any) => {
-              const client = clientMap.get(permit.clientId);
+            {filteredDevicePermits.map((permit) => {
+              const client = clientMap.get(permit.client_id);
               return (
                 <div
                   key={permit.id}
-                  style={styles.card}
-                  onClick={() => navigateTo(`#/permits/device/${permit.id}`)}
+                  className="card card-interactive"
+                  onClick={() => navigateTo(`/permits/device/${permit.id}`)}
                 >
                   <div style={styles.cardHeader}>
-                    <span style={styles.permitTypeBadge}>جهاز</span>
+                    <span className="badge badge-success">جهاز</span>
                     <span style={styles.clientName}>{client?.name || '—'}</span>
                   </div>
                   <div style={styles.cardMeta}>
                     <span style={styles.metaText}>
-                      {client?.plotNumber || '—'} | {client?.area || '—'}
+                      {client?.plot_number || '—'} | {client?.area || '—'}
                     </span>
                   </div>
                   <div style={styles.checkpointRow}>
-                    <CheckpointBadge
-                      value={permit.insuranceSubmit}
-                      label="تقديم التأمين"
-                    />
-                    <CheckpointBadge
-                      value={permit.supervisionSubmit}
-                      label="تقديم الإشراف"
-                    />
-                    <CheckpointBadge
-                      value={permit.miningSubmit}
-                      label="تقديم التعدين"
-                    />
+                    <CheckpointBadge value={permit.insurance_submit} label="تقديم التأمين" />
+                    <CheckpointBadge value={permit.supervision_submit} label="تقديم الإشراف" />
+                    <CheckpointBadge value={permit.mining_submit} label="تقديم التعدين" />
                   </div>
                 </div>
               );
             })}
 
-            {/* Excavation Permits */}
-            {filteredExcavationPermits.map((permit: any) => {
-              const client = clientMap.get(permit.clientId);
+            {filteredExcavationPermits.map((permit) => {
+              const client = clientMap.get(permit.client_id);
               return (
                 <div
                   key={permit.id}
-                  style={styles.card}
-                  onClick={() => navigateTo(`#/permits/excavation/${permit.id}`)}
+                  className="card card-interactive"
+                  onClick={() => navigateTo(`/permits/excavation/${permit.id}`)}
                 >
                   <div style={styles.cardHeader}>
-                    <span style={{ ...styles.permitTypeBadge, backgroundColor: '#DBEAFE', color: '#2563EB' }}>
-                      حفر
-                    </span>
+                    <span className="badge badge-info">حفر</span>
                     <span style={styles.clientName}>{client?.name || '—'}</span>
                   </div>
                   <div style={styles.cardMeta}>
                     <span style={styles.metaText}>
-                      {client?.plotNumber || '—'} | {client?.area || '—'}
+                      {client?.plot_number || '—'} | {client?.area || '—'}
                     </span>
                   </div>
                   <div style={styles.checkpointRow}>
-                    <CheckpointBadge
-                      value={permit.submission}
-                      label="التقديم"
-                    />
-                    <CheckpointBadge
-                      value={permit.feePayment}
-                      label="دفع الرسوم"
-                    />
-                    <CheckpointBadge
-                      value={permit.supervisionSubmit}
-                      label="تقديم الإشراف"
-                    />
+                    <CheckpointBadge value={permit.submission} label="التقديم" />
+                    <CheckpointBadge value={permit.fee_payment} label="دفع الرسوم" />
+                    <CheckpointBadge value={permit.supervision_submit} label="تقديم الإشراف" />
                   </div>
                 </div>
               );
@@ -224,165 +209,73 @@ export function PermitsPage({ onNavigate }: PermitsPageProps) {
 const styles: Record<string, React.CSSProperties> = {
   container: {
     minHeight: '100vh',
-    backgroundColor: '#F8FAFC',
-  },
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '16px 24px',
-    backgroundColor: '#FFFFFF',
-    borderBottom: '1px solid #E5E4E7',
-  },
-  title: {
-    fontSize: '20px',
-    fontWeight: 600,
-    color: '#08060d',
-    margin: 0,
+    backgroundColor: 'var(--bg)',
   },
   actions: {
     display: 'flex',
-    gap: '8px',
-  },
-  addButton: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-    padding: '10px 16px',
-    fontSize: '14px',
-    fontWeight: 600,
-    color: '#FFFFFF',
-    backgroundColor: '#2563EB',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-  },
-  addButtonSecondary: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-    padding: '10px 16px',
-    fontSize: '14px',
-    fontWeight: 600,
-    color: '#2563EB',
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #2563EB',
-    borderRadius: '8px',
-    cursor: 'pointer',
+    gap: 'var(--space-3)',
   },
   controls: {
-    padding: '16px 24px',
-    backgroundColor: '#FFFFFF',
-    borderBottom: '1px solid #E5E4E7',
+    padding: 'var(--space-4) var(--space-6)',
+    backgroundColor: 'var(--bg)',
+    borderBottom: '1px solid var(--border)',
     display: 'flex',
     flexDirection: 'column',
-    gap: '12px',
+    gap: 'var(--space-3)',
   },
-  searchWrapper: {
-    position: 'relative',
-    width: '100%',
+  searchContainer: {
+    position: 'relative' as const,
     maxWidth: '400px',
   },
   searchIcon: {
-    position: 'absolute',
-    right: '12px',
+    position: 'absolute' as const,
+    right: 'var(--space-4)',
     top: '50%',
     transform: 'translateY(-50%)',
-    color: '#94A3B8',
+    color: 'var(--text)',
+    pointerEvents: 'none' as const,
   },
   searchInput: {
-    width: '100%',
-    padding: '10px 12px 10px 40px',
-    fontSize: '16px',
-    border: '1px solid #E5E4E7',
-    borderRadius: '8px',
-    backgroundColor: '#F8FAFC',
-    color: '#08060d',
-    outline: 'none',
-    textAlign: 'right',
-    fontFamily: 'inherit',
+    paddingRight: 'var(--space-10)',
   },
   tabs: {
     display: 'flex',
-    gap: '8px',
-  },
-  tab: {
-    padding: '8px 16px',
-    fontSize: '14px',
-    fontWeight: 500,
-    color: '#6B7280',
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #E5E4E7',
-    borderRadius: '8px',
-    cursor: 'pointer',
-  },
-  tabActive: {
-    color: '#2563EB',
-    backgroundColor: '#EFF6FF',
-    border: '1px solid #2563EB',
-  },
-  main: {
-    padding: '24px',
-  },
-  emptyState: {
-    textAlign: 'center',
-    padding: '48px 24px',
-  },
-  emptyHeading: {
-    fontSize: '18px',
-    fontWeight: 600,
-    color: '#08060d',
-    margin: '0 0 8px 0',
-  },
-  emptyBody: {
-    fontSize: '14px',
-    color: '#6B7280',
-    margin: 0,
-  },
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-    gap: '16px',
-  },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '12px',
-    padding: '16px',
-    border: '1px solid #E5E4E7',
-    cursor: 'pointer',
-    transition: 'box-shadow 0.15s',
+    gap: 'var(--space-2)',
   },
   cardHeader: {
     display: 'flex',
     alignItems: 'center',
-    gap: '8px',
-    marginBottom: '8px',
-  },
-  permitTypeBadge: {
-    padding: '2px 8px',
-    fontSize: '12px',
-    fontWeight: 600,
-    backgroundColor: '#DCFCE7',
-    color: '#16A34A',
-    borderRadius: '6px',
+    gap: 'var(--space-3)',
+    marginBottom: 'var(--space-3)',
   },
   clientName: {
-    fontSize: '16px',
+    fontSize: 'var(--text-base)',
     fontWeight: 600,
-    color: '#08060d',
+    color: 'var(--text-h)',
   },
   cardMeta: {
-    marginBottom: '12px',
+    marginBottom: 'var(--space-3)',
   },
   metaText: {
-    fontSize: '13px',
-    color: '#6B7280',
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text)',
     fontVariantNumeric: 'tabular-nums',
   },
   checkpointRow: {
     display: 'flex',
-    gap: '8px',
-    flexWrap: 'wrap',
+    gap: 'var(--space-2)',
+    flexWrap: 'wrap' as const,
+  },
+  grid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+    gap: 'var(--space-4)',
+  },
+  loadingContainer: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 'var(--space-12)',
   },
 };
 

@@ -1,24 +1,43 @@
-import { useState } from 'react';
-import { clientDb } from '../lib/clientDb';
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/useAuth';
-import { Users, ChevronDown } from 'lucide-react';
+import { ChevronDown, UserCog } from 'lucide-react';
+import type { UserRecord, UserRole } from '../lib/types';
 
-interface UsersPageProps {
-  onNavigate?: (path: string) => void;
-}
-
-export function UsersPage({ onNavigate }: UsersPageProps) {
-  const { user: currentUser, role: currentUserRole } = useAuth();
+export function UsersPage() {
+  const { role: currentUserRole } = useAuth();
+  const [users, setUsers] = useState<UserRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [changingUserId, setChangingUserId] = useState<string | null>(null);
 
-  const { data, isLoading } = clientDb.useQuery({ users: {} });
-  const users = data?.users || [];
+  useEffect(() => {
+    const fetchUsers = async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .order('created_at', { ascending: true });
 
-  const handleRoleChange = async (userId: string, newRole: string) => {
+      if (!error && data) {
+        setUsers(data as UserRecord[]);
+      }
+      setIsLoading(false);
+    };
+
+    fetchUsers();
+  }, []);
+
+  const handleRoleChange = async (userId: string, newRole: UserRole) => {
     setChangingUserId(userId);
     try {
-      await clientDb.transact(
-        clientDb.tx.$users[userId].update({ role: newRole })
+      const { error } = await supabase
+        .from('profiles')
+        .update({ role: newRole })
+        .eq('id', userId);
+
+      if (error) throw error;
+
+      setUsers((prev) =>
+        prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
       );
     } catch (err) {
       console.error('Failed to update role:', err);
@@ -27,27 +46,21 @@ export function UsersPage({ onNavigate }: UsersPageProps) {
     }
   };
 
-  const getRoleBadgeStyle = (role: string | undefined | null) => {
-    if (role === 'employee') {
-      return { backgroundColor: '#2563EB', color: '#FFFFFF' };
-    }
-    if (role === 'manager') {
-      return { backgroundColor: '#16A34A', color: '#FFFFFF' };
-    }
-    if (role === 'admin') {
-      return { backgroundColor: '#7C3AED', color: '#FFFFFF' };
-    }
-    return { backgroundColor: '#6B6375', color: '#FFFFFF' };
+  const getRoleBadgeClass = (role: string | undefined | null): string => {
+    if (role === 'employee') return 'badge badge-info';
+    if (role === 'manager') return 'badge badge-success';
+    if (role === 'admin') return 'badge badge-accent';
+    return 'badge badge-neutral';
   };
 
-  const getRoleLabel = (role: string | undefined | null) => {
+  const getRoleLabel = (role: string | undefined | null): string => {
     if (role === 'employee') return 'موظف';
     if (role === 'manager') return 'مدير';
     if (role === 'admin') return 'مدير النظام';
     return 'غير محدد';
   };
 
-  const formatDate = (timestamp: number | undefined) => {
+  const formatDate = (timestamp: string | undefined): string => {
     if (!timestamp) return '-';
     return new Date(timestamp).toLocaleDateString('ar-EG', {
       year: 'numeric',
@@ -57,63 +70,56 @@ export function UsersPage({ onNavigate }: UsersPageProps) {
   };
 
   return (
-    <div style={styles.container} dir="rtl">
-      <header style={styles.header}>
-        <h1 style={styles.title}>إدارة المستخدمين</h1>
+    <div style={styles.container}>
+      <header className="page-header">
+        <h1 className="page-title">إدارة المستخدمين</h1>
       </header>
 
-      <main style={styles.main}>
+      <main className="page-content">
         {isLoading ? (
           <div style={styles.loadingContainer}>
-            <p style={styles.loadingText}>جارٍ التحميل...</p>
+            <div className="spinner" />
           </div>
         ) : users.length === 0 ? (
-          <div style={styles.emptyState}>
-            <h2 style={styles.emptyHeading}>لا يوجد مستخدمين</h2>
-            <p style={styles.emptyBody}>لم يتم العثور على مستخدمين في النظام.</p>
+          <div className="empty-state">
+            <UserCog size={48} className="empty-state-icon" />
+            <h2 className="empty-state-title">لا يوجد مستخدمين</h2>
+            <p className="empty-state-body">لم يتم العثور على مستخدمين في النظام.</p>
           </div>
         ) : (
-          <div style={styles.tableContainer}>
+          <div className="card" style={styles.tableCard}>
             <table style={styles.table}>
               <thead>
                 <tr>
                   <th style={styles.th}>البريد الإلكتروني</th>
                   <th style={styles.th}>الدور</th>
                   <th style={styles.th}>تاريخ الإنشاء</th>
-                  {currentUserRole === 'admin' && (
-                    <th style={styles.th}>تغيير الدور</th>
-                  )}
+                  {currentUserRole === 'admin' && <th style={styles.th}>تغيير الدور</th>}
                 </tr>
               </thead>
               <tbody>
                 {users.map((user) => (
-                  <tr key={user.id} style={styles.tr}>
+                  <tr key={user.id}>
                     <td style={styles.td}>
-                      <span style={styles.email}>{user.email || '-'}</span>
+                      <span>{user.email || '-'}</span>
                     </td>
                     <td style={styles.td}>
-                      <span
-                        style={{
-                          ...styles.badge,
-                          ...getRoleBadgeStyle(user.role),
-                        }}
-                      >
+                      <span className={getRoleBadgeClass(user.role)}>
                         {getRoleLabel(user.role)}
                       </span>
                     </td>
                     <td style={styles.td}>
-                      <span style={styles.date}>
-                        {formatDate(user.serverCreatedAt)}
-                      </span>
+                      <span style={styles.date}>{formatDate(user.created_at)}</span>
                     </td>
                     {currentUserRole === 'admin' && (
                       <td style={styles.td}>
                         <div style={styles.selectWrapper}>
                           <select
-                            style={styles.select}
+                            className="input select"
+                            style={styles.selectInput}
                             value={user.role || ''}
                             onChange={(e) =>
-                              handleRoleChange(user.id, e.target.value)
+                              handleRoleChange(user.id, e.target.value as UserRole)
                             }
                             disabled={changingUserId === user.id}
                           >
@@ -121,10 +127,7 @@ export function UsersPage({ onNavigate }: UsersPageProps) {
                             <option value="manager">مدير</option>
                             <option value="admin">مدير النظام</option>
                           </select>
-                          <ChevronDown
-                            size={14}
-                            style={styles.selectIcon}
-                          />
+                          <ChevronDown size={14} style={styles.selectIcon} />
                         </div>
                       </td>
                     )}
@@ -142,91 +145,36 @@ export function UsersPage({ onNavigate }: UsersPageProps) {
 const styles: Record<string, React.CSSProperties> = {
   container: {
     minHeight: '100vh',
-    backgroundColor: '#F8FAFC',
-  },
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '16px 24px',
-    backgroundColor: '#FFFFFF',
-    borderBottom: '1px solid #E5E4E7',
-  },
-  title: {
-    fontSize: '20px',
-    fontWeight: 600,
-    color: '#08060d',
-    margin: 0,
-  },
-  main: {
-    padding: '24px',
+    backgroundColor: 'var(--bg)',
   },
   loadingContainer: {
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: '48px',
+    padding: 'var(--space-12)',
   },
-  loadingText: {
-    fontSize: '14px',
-    color: '#6b6375',
-  },
-  emptyState: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '64px 24px',
-    textAlign: 'center' as const,
-  },
-  emptyHeading: {
-    fontSize: '20px',
-    fontWeight: 600,
-    color: '#08060d',
-    margin: '0 0 8px 0',
-  },
-  emptyBody: {
-    fontSize: '14px',
-    color: '#6b6375',
-    margin: 0,
-    maxWidth: '300px',
-  },
-  tableContainer: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '12px',
-    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)',
+  tableCard: {
     overflow: 'hidden',
+    padding: 0,
   },
   table: {
     width: '100%',
     borderCollapse: 'collapse',
   },
   th: {
-    padding: '14px 16px',
-    fontSize: '12px',
+    padding: 'var(--space-4)',
+    fontSize: 'var(--text-xs)',
     fontWeight: 600,
-    color: '#6B6375',
+    color: 'var(--text)',
     textAlign: 'right' as const,
-    backgroundColor: '#F8FAFC',
-    borderBottom: '1px solid #E5E4E7',
-  },
-  tr: {
-    borderBottom: '1px solid #E5E4E7',
+    backgroundColor: 'rgba(0,0,0,0.02)',
+    borderBottom: '1px solid var(--border)',
   },
   td: {
-    padding: '14px 16px',
-    fontSize: '14px',
-    color: '#08060d',
-  },
-  email: {
-    fontFamily: 'inherit',
-  },
-  badge: {
-    display: 'inline-block',
-    padding: '4px 10px',
-    fontSize: '12px',
-    fontWeight: 600,
-    borderRadius: '12px',
+    padding: 'var(--space-4)',
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text-h)',
+    borderBottom: '1px solid var(--border)',
   },
   date: {
     fontVariantNumeric: 'tabular-nums',
@@ -236,26 +184,17 @@ const styles: Record<string, React.CSSProperties> = {
     position: 'relative' as const,
     display: 'inline-block',
   },
-  select: {
-    appearance: 'none' as const,
-    padding: '6px 28px 6px 12px',
-    fontSize: '14px',
-    fontWeight: 500,
-    color: '#08060d',
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #E5E4E7',
-    borderRadius: '6px',
-    cursor: 'pointer',
-    outline: 'none',
-    fontFamily: 'inherit',
+  selectInput: {
+    paddingLeft: 'var(--space-10)',
+    minWidth: '140px',
   },
   selectIcon: {
     position: 'absolute' as const,
-    right: '8px',
+    right: 'var(--space-3)',
     top: '50%',
     transform: 'translateY(-50%)',
     pointerEvents: 'none' as const,
-    color: '#6B6375',
+    color: 'var(--text)',
   },
 };
 

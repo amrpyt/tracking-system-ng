@@ -8,6 +8,7 @@
 
 - [ ] **Phase 1: Foundation** — Auth, schema, clients, permits, CSV import
 - [ ] **Phase 2: Status Updates** — Permit status checkpoints and attachments
+- [ ] **Phase 2.1: Supabase Migration** — Replace InstantDB with Supabase backend (INSERTED)
 - [ ] **Phase 3: Dashboard** — Manager read-only view with search/filter
 - [ ] **Phase 4: Refinements** — Account statements and progress indicators
 
@@ -35,7 +36,12 @@
 9. CSV file can be bulk-imported with automatic header detection
 10. Import processes in batches of 100 to avoid timeouts
 
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 02.1-01-PLAN.md — Wave 1: Package swap, Supabase client, SQL migrations, useAuth rewrite, types snake_case, App.tsx
+- [ ] 02.1-02-PLAN.md — Wave 2: Migrate all pages/components (LoginPage, Sidebar, ClientForm, ActivityLog, PermitAttachments, 7 query pages)
+- [ ] 02.1-03-PLAN.md — Wave 3: Delete InstantDB files, update csvParser, BLOCKING schema push checkpoint, final verification
 
 **UI hint:** yes
 
@@ -64,6 +70,33 @@ Plans:
 
 ---
 
+### Phase 2.1: Supabase Migration (INSERTED)
+
+**Goal:** Replace InstantDB backend with Supabase — Postgres schema, RLS policies, email OTP auth, Supabase Storage.
+
+**Depends on:** Phase 1 (Foundation)
+
+**Requirements:** (Backend migration — no new user-facing requirements)
+
+**Success Criteria** (what must be TRUE):
+1. All `@instantdb/*` packages removed from `package.json`
+2. `supabase-js` client replaces `clientDb` — auth, queries, writes, storage all work
+3. Postgres schema deployed via Supabase SQL Editor
+4. RLS policies enforce employee (full CRUD) vs manager (read-only)
+5. Email/password login works end-to-end
+6. All existing data migrated or re-created
+7. File attachments work via Supabase Storage bucket
+8. CSV import writes to Supabase
+
+**Plans:** 3 plans
+
+Plans:
+- [ ] 02.1-01-PLAN.md — Wave 1: Package swap, Supabase client, SQL migrations, useAuth rewrite, types snake_case, App.tsx
+- [ ] 02.1-02-PLAN.md — Wave 2: Migrate all pages/components (LoginPage, Sidebar, ClientForm, ActivityLog, PermitAttachments, 7 query pages)
+- [ ] 02.1-03-PLAN.md — Wave 3: Delete InstantDB files, update csvParser, BLOCKING schema push checkpoint, final verification
+
+---
+
 ### Phase 3: Dashboard
 
 **Goal:** Managers can view all permits in read-only dashboard with search and filtering.
@@ -78,7 +111,12 @@ Plans:
 3. Manager can search permits by plot number
 4. Manager can filter permits by type, area, or status
 
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 02.1-01-PLAN.md — Wave 1: Package swap, Supabase client, SQL migrations, useAuth rewrite, types snake_case, App.tsx
+- [ ] 02.1-02-PLAN.md — Wave 2: Migrate all pages/components (LoginPage, Sidebar, ClientForm, ActivityLog, PermitAttachments, 7 query pages)
+- [ ] 02.1-03-PLAN.md — Wave 3: Delete InstantDB files, update csvParser, BLOCKING schema push checkpoint, final verification
 
 ---
 
@@ -94,7 +132,12 @@ Plans:
 1. Client account statement shows expense vs received for each permit
 2. Dashboard displays category-level progress bars (Insurance, Excavation, Supervision)
 
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 02.1-01-PLAN.md — Wave 1: Package swap, Supabase client, SQL migrations, useAuth rewrite, types snake_case, App.tsx
+- [ ] 02.1-02-PLAN.md — Wave 2: Migrate all pages/components (LoginPage, Sidebar, ClientForm, ActivityLog, PermitAttachments, 7 query pages)
+- [ ] 02.1-03-PLAN.md — Wave 3: Delete InstantDB files, update csvParser, BLOCKING schema push checkpoint, final verification
 
 ---
 

@@ -1,47 +1,109 @@
 import { useAuth } from '../lib/useAuth';
-import { clientDb } from '../lib/clientDb';
-import { Users } from 'lucide-react';
+import { Users, FileText, Upload, Building2, ArrowLeft } from 'lucide-react';
 
-export function Dashboard() {
+interface DashboardProps {
+  onNavigate?: (path: string) => void;
+}
+
+export function Dashboard({ onNavigate }: DashboardProps) {
   const { user, role } = useAuth();
 
-  const handleLogout = async () => {
-    await clientDb.auth.signOut();
-    window.location.href = '/login';
-  };
-
-  const handleUsersClick = () => {
-    window.location.href = '/admin/users';
-  };
-
   return (
-    <div style={styles.container} dir="rtl">
+    <div style={styles.container}>
+      {/* Header */}
       <header style={styles.header}>
-        <h1 style={styles.title}>لوحة التحكم</h1>
-        <div style={styles.userInfo}>
-          {role === 'admin' && (
-            <button onClick={handleUsersClick} style={styles.usersButton}>
-              <Users size={16} />
-              إدارة المستخدمين
-            </button>
-          )}
-          <span style={styles.userEmail}>{user?.email}</span>
-          <span style={styles.roleBadge}>
-            {role === 'employee' ? 'موظف' : role === 'admin' ? 'مدير النظام' : 'مدير'}
-          </span>
-          <button onClick={handleLogout} style={styles.logoutButton}>
-            تسجيل الخروج
-          </button>
+        <div style={styles.greeting}>
+          <h1 style={styles.title}>لوحة التحكم</h1>
+          <p style={styles.subtitle}>مرحباً {user?.email}</p>
         </div>
       </header>
+
+      {/* Main Content */}
       <main style={styles.main}>
-        <p style={styles.welcomeText}>
-          مرحباً بك في نظام تتبع مكتب هندسي
-        </p>
-        <p style={styles.implementationText}>
-          سيتم تنفيذ لوحة التحكم في خطة قادمة
-        </p>
+        <p style={styles.sectionLabel}>الإجراءات السريعة</p>
+
+        <div style={styles.cardGrid}>
+          {/* Clients */}
+          <button
+            onClick={() => onNavigate?.('/clients')}
+            style={styles.actionCard}
+            className="card card-interactive"
+          >
+            <div style={styles.cardIcon} className="card-icon-info">
+              <Building2 size={24} />
+            </div>
+            <div style={styles.cardContent}>
+              <h3 style={styles.cardTitle}>العملاء</h3>
+              <p style={styles.cardDesc}>عرض وإدارة بيانات العملاء</p>
+            </div>
+            <ArrowLeft size={18} style={styles.cardArrow} />
+          </button>
+
+          {/* Permits */}
+          <button
+            onClick={() => onNavigate?.('/permits')}
+            style={styles.actionCard}
+            className="card card-interactive"
+          >
+            <div style={styles.cardIcon} className="card-icon-accent">
+              <FileText size={24} />
+            </div>
+            <div style={styles.cardContent}>
+              <h3 style={styles.cardTitle}>الأذونات</h3>
+              <p style={styles.cardDesc}>عرض وتصاريح الحفر والأجهزة</p>
+            </div>
+            <ArrowLeft size={18} style={styles.cardArrow} />
+          </button>
+
+          {/* Import */}
+          <button
+            onClick={() => onNavigate?.('/import')}
+            style={styles.actionCard}
+            className="card card-interactive"
+          >
+            <div style={styles.cardIcon} className="card-icon-success">
+              <Upload size={24} />
+            </div>
+            <div style={styles.cardContent}>
+              <h3 style={styles.cardTitle}>استيراد CSV</h3>
+              <p style={styles.cardDesc}>استيراد بيانات من ملف Excel</p>
+            </div>
+            <ArrowLeft size={18} style={styles.cardArrow} />
+          </button>
+
+          {/* Users (admin only) */}
+          {role === 'admin' && (
+            <button
+              onClick={() => onNavigate?.('/admin/users')}
+              style={styles.actionCard}
+              className="card card-interactive"
+            >
+              <div style={styles.cardIcon} className="card-icon-warning">
+                <Users size={24} />
+              </div>
+              <div style={styles.cardContent}>
+                <h3 style={styles.cardTitle}>إدارة المستخدمين</h3>
+                <p style={styles.cardDesc}>عرض وتعديل صلاحيات الموظفين</p>
+              </div>
+              <ArrowLeft size={18} style={styles.cardArrow} />
+            </button>
+          )}
+        </div>
+
+        {/* Info message */}
+        <div style={styles.infoBox}>
+          <p style={styles.infoText}>
+            استخدم القائمة الجانبية للتنقل بين الصفحات
+          </p>
+        </div>
       </main>
+
+      <style>{`
+        .card-icon-info { background-color: var(--info-bg); color: var(--info); }
+        .card-icon-accent { background-color: var(--accent-bg); color: var(--accent); }
+        .card-icon-success { background-color: var(--success-bg); color: var(--success); }
+        .card-icon-warning { background-color: var(--warning-bg); color: var(--warning); }
+      `}</style>
     </div>
   );
 }
@@ -49,75 +111,94 @@ export function Dashboard() {
 const styles: Record<string, React.CSSProperties> = {
   container: {
     minHeight: '100vh',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: 'var(--bg)',
   },
   header: {
+    padding: 'var(--space-8) var(--space-6)',
+    borderBottom: '1px solid var(--border)',
+  },
+  greeting: {
     display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '16px 24px',
-    backgroundColor: '#FFFFFF',
-    borderBottom: '1px solid #E5E4E7',
+    flexDirection: 'column',
+    gap: 'var(--space-2)',
   },
   title: {
-    fontSize: '20px',
-    fontWeight: 600,
-    color: '#08060d',
+    fontSize: 'var(--text-3xl)',
+    fontWeight: 700,
+    color: 'var(--text-h)',
     margin: 0,
+    lineHeight: 1.2,
   },
-  userInfo: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-  },
-  userEmail: {
-    fontSize: '14px',
-    color: '#6b6375',
-  },
-  roleBadge: {
-    padding: '4px 10px',
-    fontSize: '12px',
-    fontWeight: 600,
-    backgroundColor: '#2563EB',
-    color: '#FFFFFF',
-    borderRadius: '12px',
-  },
-  usersButton: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-    padding: '8px 14px',
-    fontSize: '14px',
-    fontWeight: 500,
-    color: '#FFFFFF',
-    backgroundColor: '#7C3AED',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-  },
-  logoutButton: {
-    padding: '8px 14px',
-    fontSize: '14px',
-    fontWeight: 500,
-    color: '#DC2626',
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #DC2626',
-    borderRadius: '8px',
-    cursor: 'pointer',
+  subtitle: {
+    fontSize: 'var(--text-base)',
+    color: 'var(--text)',
+    margin: 0,
   },
   main: {
-    padding: '24px',
-    textAlign: 'center',
+    padding: 'var(--space-6)',
   },
-  welcomeText: {
-    fontSize: '18px',
-    color: '#08060d',
-    margin: '0 0 8px 0',
+  sectionLabel: {
+    fontSize: 'var(--text-sm)',
+    fontWeight: 600,
+    color: 'var(--text)',
+    margin: '0 0 var(--space-4) 0',
   },
-  implementationText: {
-    fontSize: '14px',
-    color: '#6b6375',
+  cardGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+    gap: 'var(--space-4)',
+    marginBottom: 'var(--space-6)',
+  },
+  actionCard: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'var(--space-4)',
+    padding: 'var(--space-5)',
+    textAlign: 'right',
+    width: '100%',
+    fontFamily: 'inherit',
+  },
+  cardIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 'var(--radius-lg)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  cardContent: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'var(--space-1)',
+  },
+  cardTitle: {
+    fontSize: 'var(--text-base)',
+    fontWeight: 600,
+    color: 'var(--text-h)',
     margin: 0,
+  },
+  cardDesc: {
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text)',
+    margin: 0,
+  },
+  cardArrow: {
+    color: 'var(--text)',
+    flexShrink: 0,
+  },
+  infoBox: {
+    padding: 'var(--space-4)',
+    backgroundColor: 'rgba(0,0,0,0.02)',
+    borderRadius: 'var(--radius-md)',
+    border: '1px solid var(--border)',
+  },
+  infoText: {
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text)',
+    margin: 0,
+    textAlign: 'center',
   },
 };
 

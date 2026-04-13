@@ -1,88 +1,87 @@
 import { useState } from 'react';
-import { clientDb, id } from '../lib/clientDb';
+import { supabase } from '../lib/supabase';
+import { Lock, User } from 'lucide-react';
 
 type AuthMode = 'login' | 'signup';
-type Step = 'email' | 'code' | 'role';
-
-const REMEMBER_EMAIL_KEY = 'remembered_email';
 
 export function LoginPage() {
   const [mode, setMode] = useState<AuthMode>('login');
-  const [step, setStep] = useState<Step>('email');
-  const [email, setEmail] = useState(() => localStorage.getItem(REMEMBER_EMAIL_KEY) || '');
-  const [code, setCode] = useState('');
-  const [role, setRole] = useState<'employee' | 'manager'>('employee');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [codeSent, setCodeSent] = useState(false);
-  const [rememberMe, setRememberMe] = useState(() => localStorage.getItem(REMEMBER_EMAIL_KEY) !== null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const handleSendCode = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSuccessMessage(null);
     setIsLoading(true);
 
     try {
-      await clientDb.auth.sendMagicCode({ email });
-      if (rememberMe) {
-        localStorage.setItem(REMEMBER_EMAIL_KEY, email);
+      if (mode === 'signup') {
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email,
+          password,
+        });
+
+        if (signUpError) throw signUpError;
+
+        // Auto-create profile for new user
+        if (data.user) {
+          await supabase.from('profiles').upsert({
+            id: data.user.id,
+            email: data.user.email,
+            role: 'employee',
+          });
+        }
+
+        setSuccessMessage('تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.');
+        setMode('login');
+        setPassword('');
       } else {
-        localStorage.removeItem(REMEMBER_EMAIL_KEY);
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (signInError) throw signInError;
+
+        if (!data.user) throw new Error('No user returned');
+
+        // Ensure profile exists with role (fallback for existing users)
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', data.user.id)
+          .single();
+
+        if (!profile?.role) {
+          await supabase.from('profiles').upsert({
+            id: data.user.id,
+            email: data.user.email,
+            role: 'employee',
+          });
+        }
+
+        // Clear ALL stale Supabase cookies before redirect — cookie supersedes localStorage session
+        document.cookie = 'supabase.auth.token=; Max-Age=0; path=/; domain=localhost';
+        document.cookie = 'supabase.auth.token=; Max-Age=0; path=/';
+        window.location.replace('/');
+        return;
       }
-      setCodeSent(true);
-      setStep('code');
-    } catch (err: any) {
-      setError(err.message || 'حدث خطأ أثناء إرسال الرمز');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : '';
+      if (message.includes('Invalid login credentials') || message.includes('Wrong password')) {
+        setError('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+      } else if (message.includes('already registered') || message.includes('already exists')) {
+        setError('هذا البريد الإلكتروني مسجل بالفعل. حاول تسجيل الدخول.');
+      } else if (message.includes('Email not confirmed')) {
+        setError('لم يتم تأكيد البريد الإلكتروني. راجع صندوق الوارد.');
+      } else {
+        setError(message || 'حدث خطأ أثناء تسجيل الدخول');
+      }
     } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleVerifyCode = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setIsLoading(true);
-
-    try {
-      const { user, created } = await clientDb.auth.signInWithMagicCode({
-        email,
-        code,
-      });
-
-      if (created && mode === 'signup') {
-        // New user — need to set role
-        await clientDb.transact([
-          clientDb.tx.$users[user.id].update({ role }),
-        ]);
-      }
-
-      // Redirect to dashboard
-      window.location.href = '/';
-    } catch (err: any) {
-      if (err.message?.includes('Invalid code') || err.message?.includes('wrong')) {
-        setError('الرمز غير صحيح. يرجى المحاولة مرة أخرى.');
-      } else {
-        setError(err.message || 'حدث خطأ أثناء التحقق');
-      }
-      setIsLoading(false);
-    }
-  };
-
-  const handleRoleSelect = async () => {
-    setError(null);
-    setIsLoading(true);
-
-    try {
-      // Set role on current user
-      const auth = await clientDb.getAuth();
-      if (auth?.user) {
-        await clientDb.transact([
-          clientDb.tx.$users[auth.user.id].update({ role }),
-        ]);
-      }
-      window.location.href = '/';
-    } catch (err: any) {
-      setError(err.message || 'حدث خطأ أثناء حفظ الدور');
       setIsLoading(false);
     }
   };
@@ -102,7 +101,7 @@ export function LoginPage() {
               ...styles.tab,
               ...(mode === 'login' ? styles.tabActive : {}),
             }}
-            onClick={() => { setMode('login'); setStep('email'); setCodeSent(false); setError(null); }}
+            onClick={() => { setMode('login'); setError(null); setSuccessMessage(null); }}
           >
             تسجيل الدخول
           </button>
@@ -112,34 +111,41 @@ export function LoginPage() {
               ...styles.tab,
               ...(mode === 'signup' ? styles.tabActive : {}),
             }}
-            onClick={() => { setMode('signup'); setStep('email'); setCodeSent(false); setError(null); }}
+            onClick={() => { setMode('signup'); setError(null); setSuccessMessage(null); }}
           >
             إنشاء حساب
           </button>
         </div>
 
         <div style={styles.formContainer}>
-          {step === 'email' && (
-            <form onSubmit={handleSendCode} style={styles.form}>
-              <h2 style={styles.stepTitle}>
-                {mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}
-              </h2>
-              <p style={styles.stepDesc}>
-                {mode === 'login'
-                  ? 'أدخل بريدك الإلكتروني لإرسال رمز التحقق'
-                  : 'أدخل بريدك الإلكتروني للتسجيل'}
-              </p>
+          <form onSubmit={handleSubmit} style={styles.form}>
+            <h2 style={styles.stepTitle}>
+              {mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}
+            </h2>
+            <p style={styles.stepDesc}>
+              {mode === 'login'
+                ? 'أدخل بريدك الإلكتروني وكلمة المرور'
+                : 'أنشئ حسابًا جديدًا للمتابعة'}
+            </p>
 
-              {error && (
-                <div style={styles.errorBanner} role="alert">
-                  {error}
-                </div>
-              )}
+            {error && (
+              <div style={styles.errorBanner} role="alert">
+                {error}
+              </div>
+            )}
 
-              <div style={styles.field}>
-                <label htmlFor="email" style={styles.label}>
-                  البريد الإلكتروني
-                </label>
+            {successMessage && (
+              <div style={styles.successBanner} role="status">
+                {successMessage}
+              </div>
+            )}
+
+            <div style={styles.field}>
+              <label htmlFor="email" style={styles.label}>
+                البريد الإلكتروني
+              </label>
+              <div style={styles.inputWrapper}>
+                <User size={16} style={styles.inputIcon} />
                 <input
                   id="email"
                   type="email"
@@ -152,68 +158,36 @@ export function LoginPage() {
                   autoFocus
                 />
               </div>
+            </div>
 
-              <div style={styles.field}>
-                <label style={styles.checkboxLabel}>
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    style={styles.checkbox}
-                  />
-                  <span style={styles.checkboxText}>تذكرني</span>
-                </label>
-              </div>
-
-              <button type="submit" style={styles.submitButton} disabled={isLoading}>
-                {isLoading ? 'جارٍ الإرسال...' : 'إرسال رمز التحقق'}
-              </button>
-            </form>
-          )}
-
-          {step === 'code' && (
-            <form onSubmit={handleVerifyCode} style={styles.form}>
-              <h2 style={styles.stepTitle}>أدخل رمز التحقق</h2>
-              <p style={styles.stepDesc}>
-                تم إرسال رمز مكون من 6 أرقام إلى <strong>{email}</strong>
-              </p>
-
-              {error && (
-                <div style={styles.errorBanner} role="alert">
-                  {error}
-                </div>
-              )}
-
-              <div style={styles.field}>
-                <label htmlFor="code" style={styles.label}>
-                  رمز التحقق
-                </label>
+            <div style={styles.field}>
+              <label htmlFor="password" style={styles.label}>
+                كلمة المرور
+              </label>
+              <div style={styles.inputWrapper}>
+                <Lock size={16} style={styles.inputIcon} />
                 <input
-                  id="code"
-                  type="text"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
-                  style={{ ...styles.input, ...styles.codeInput }}
-                  placeholder="000000"
-                  maxLength={6}
-                  autoFocus
+                  minLength={6}
+                  style={styles.input}
+                  placeholder={mode === 'signup' ? '6 أحرف على الأقل' : '••••••••'}
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 />
               </div>
+            </div>
 
-              <button type="submit" style={styles.submitButton} disabled={isLoading || code.length < 6}>
-                {isLoading ? 'جارٍ التحقق...' : 'تحقق وتسجيل الدخول'}
-              </button>
-
-              <button
-                type="button"
-                style={styles.backButton}
-                onClick={() => { setStep('email'); setCode(''); setError(null); }}
-              >
-                تغيير البريد الإلكتروني
-              </button>
-            </form>
-          )}
+            <button type="submit" style={styles.submitButton} disabled={isLoading}>
+              {isLoading
+                ? 'جارٍ التحميل...'
+                : mode === 'login'
+                ? 'تسجيل الدخول'
+                : 'إنشاء الحساب'}
+            </button>
+          </form>
         </div>
       </div>
     </div>
@@ -308,6 +282,15 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '14px',
     textAlign: 'right' as const,
   },
+  successBanner: {
+    padding: '12px 16px',
+    backgroundColor: '#F0FDF4',
+    border: '1px solid #16A34A',
+    borderRadius: '8px',
+    color: '#16A34A',
+    fontSize: '14px',
+    textAlign: 'right' as const,
+  },
   field: {
     display: 'flex',
     flexDirection: 'column',
@@ -319,8 +302,20 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#08060d',
     textAlign: 'right' as const,
   },
+  inputWrapper: {
+    position: 'relative' as const,
+    display: 'flex',
+    alignItems: 'center',
+  },
+  inputIcon: {
+    position: 'absolute' as const,
+    right: '12px',
+    color: '#6b6375',
+    pointerEvents: 'none' as const,
+  },
   input: {
     padding: '10px 12px',
+    paddingRight: '36px',
     fontSize: '16px',
     border: '1px solid #E5E4E7',
     borderRadius: '8px',
@@ -329,11 +324,7 @@ const styles: Record<string, React.CSSProperties> = {
     outline: 'none',
     transition: 'border-color 0.15s, box-shadow 0.15s',
     textAlign: 'right' as const,
-  },
-  codeInput: {
-    letterSpacing: '8px',
-    fontSize: '24px',
-    textAlign: 'center' as const,
+    width: '100%',
   },
   submitButton: {
     padding: '12px 16px',
@@ -347,32 +338,6 @@ const styles: Record<string, React.CSSProperties> = {
     opacity: 1,
     transition: 'background-color 0.15s',
     marginTop: '8px',
-  },
-  backButton: {
-    background: 'none',
-    border: 'none',
-    color: '#6b6375',
-    cursor: 'pointer',
-    fontSize: '14px',
-    textDecoration: 'underline',
-    padding: '4px',
-    textAlign: 'center',
-  },
-  checkboxLabel: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    cursor: 'pointer',
-  },
-  checkbox: {
-    width: '18px',
-    height: '18px',
-    cursor: 'pointer',
-  },
-  checkboxText: {
-    fontSize: '14px',
-    color: '#08060d',
-    userSelect: 'none' as const,
   },
 };
 

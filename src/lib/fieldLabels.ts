@@ -1,33 +1,20 @@
-// Arabic field labels for activity log entries
-// Covers all checkpoint fields for both permit types
+// Arabic field labels for permit checkpoint fields (snake_case keys)
 
 export const FIELD_LABELS: Record<string, string> = {
-  // Device permit - Insurance
-  insuranceSubmit: 'تقديم التأمين',
-  insuranceReceive: 'استلام التأمين',
-  insuranceDate: 'تاريخ تقديم التأمين',
-  insurancePayment: 'دفع رسوم التأمين',
-
-  // Device permit - Water meter
-  waterMeterSubmit: 'تقديم عداد المياه',
-  waterMeterPayment: 'دفع عداد المياه',
-
-  // Device permit - Supervision
-  supervisionSubmit: 'تقديم الإشراف',
-  supervisionReceive: 'استلام الإشراف',
-  supervisionExport: 'تصدير الإشراف',
-
-  // Device permit - Mining
-  miningSubmit: 'تقديم التعدين',
-  miningPayment: 'دفع رسوم التعدين',
-
-  // Device permit - Financials
-  totalExpense: 'إجمالي المصروفات',
-  paidToOffice: 'المدفوع للمكتب',
-  amountDue: 'المبلغ المستحق',
-
-  // Excavation permit
+  insurance_submit: 'تقديم التأمين',
+  insurance_receive: 'استلام التأمين',
+  insurance_date: 'تاريخ تقديم التأمين',
+  insurance_payment: 'دفع رسوم التأمين',
+  water_meter_submit: 'تقديم عداد المياه',
+  water_meter_payment: 'دفع عداد المياه',
+  supervision_submit: 'تقديم الإشراف',
+  supervision_receive: 'استلام الإشراف',
+  supervision_export: 'تصدير الإشراف',
+  mining_submit: 'تقديم التعدين',
+  mining_payment: 'دفع رسوم التعدين',
+  total_expense: 'إجمالي المصروفات',
+  paid_to_office: 'المدفوع للمكتب',
+  amount_due: 'المبلغ المستحق',
   submission: 'التقديم',
-  feePayment: 'دفع الرسوم',
-  supervisionSubmit: 'تقديم الإشراف',
+  fee_payment: 'دفع الرسوم',
 };

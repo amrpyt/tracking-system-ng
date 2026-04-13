@@ -1,28 +1,37 @@
 // ActivityLog - displays audit trail of permit changes
-// Shows entries in reverse chronological order (most recent first)
 
-import { clientDb } from '../../lib/clientDb';
-import { FIELD_LABELS } from '../../lib/fieldLabels';
+import { useEffect, useState } from 'react';
+import { Clock } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
+import type { PermitLogRecord } from '../../lib/types';
 
 interface ActivityLogProps {
   permitId: string;
 }
 
 export function ActivityLog({ permitId }: ActivityLogProps) {
-  const { data } = clientDb.useQuery({
-    permitLogs: {
-      $: {
-        where: { permitId },
-        order: { timestamp: 'desc' },
-      },
-    },
-  });
+  const [logs, setLogs] = useState<PermitLogRecord[]>([]);
 
-  const logs = data?.permitLogs || [];
+  useEffect(() => {
+    const fetchLogs = async () => {
+      const { data, error } = await supabase
+        .from('permit_logs')
+        .select('*')
+        .eq('permit_id', permitId)
+        .order('created_at', { ascending: false });
+
+      if (!error && data) {
+        setLogs(data as PermitLogRecord[]);
+      }
+    };
+
+    fetchLogs();
+  }, [permitId]);
 
   return (
     <div style={styles.container}>
       <div style={styles.header}>
+        <Clock size={16} style={{ color: 'var(--text)' }} />
         <span style={styles.title}>سجل النشاط</span>
       </div>
 
@@ -30,18 +39,18 @@ export function ActivityLog({ permitId }: ActivityLogProps) {
         <p style={styles.emptyState}>لا يوجد سجل نشاط</p>
       ) : (
         <div style={styles.logList}>
-          {logs.map((log: any) => (
-            <div key={log.id} style={styles.logEntry}>
+          {logs.map((log) => (
+            <div key={log.id} className="card" style={styles.logEntry}>
               <div style={styles.entryMain}>
-                <span style={styles.userName}>{log.userName}</span>
-                <span style={styles.fieldLabel}>{log.fieldLabel}</span>
+                <span style={styles.userName}>{log.user_name}</span>
+                <span style={styles.fieldLabel}>{log.field_label}</span>
                 <span style={styles.changeValue}>
-                  {log.oldValue || '—'} → {log.newValue || '—'}
+                  {log.old_value || '—'} → {log.new_value || '—'}
                 </span>
               </div>
               <span style={styles.timestamp}>
-                {log.timestamp
-                  ? new Date(log.timestamp).toLocaleString('ar-EG', {
+                {log.created_at
+                  ? new Date(log.created_at).toLocaleString('ar-EG', {
                       year: 'numeric',
                       month: 'short',
                       day: 'numeric',
@@ -62,64 +71,66 @@ const styles: Record<string, React.CSSProperties> = {
   container: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '12px',
+    gap: 'var(--space-3)',
   },
   header: {
     display: 'flex',
     alignItems: 'center',
+    gap: 'var(--space-2)',
   },
   title: {
-    fontSize: '14px',
+    fontSize: 'var(--text-sm)',
     fontWeight: 600,
-    color: '#08060d',
+    color: 'var(--text-h)',
   },
   emptyState: {
-    fontSize: '14px',
-    color: '#94A3B8',
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text)',
     textAlign: 'center',
-    padding: '20px 0',
+    padding: 'var(--space-5) 0',
   },
   logList: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '12px',
+    gap: 'var(--space-3)',
   },
   logEntry: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '4px',
-    padding: '12px',
-    backgroundColor: '#F8FAFC',
-    borderRadius: '8px',
+    gap: 'var(--space-2)',
+    padding: 'var(--space-3)',
+    backgroundColor: 'var(--bg)',
+    border: '1px solid var(--border)',
+    borderRadius: 'var(--radius-md)',
   },
   entryMain: {
     display: 'flex',
     alignItems: 'center',
-    gap: '8px',
-    flexWrap: 'wrap',
+    gap: 'var(--space-2)',
+    flexWrap: 'wrap' as const,
   },
   userName: {
-    fontSize: '14px',
+    fontSize: 'var(--text-sm)',
     fontWeight: 600,
-    color: '#08060d',
+    color: 'var(--text-h)',
   },
   fieldLabel: {
-    fontSize: '14px',
+    fontSize: 'var(--text-sm)',
     fontWeight: 500,
-    color: '#6B7280',
+    color: 'var(--text)',
   },
   changeValue: {
-    fontSize: '14px',
+    fontSize: 'var(--text-sm)',
     fontWeight: 500,
-    color: '#2563EB',
+    color: 'var(--info)',
     fontVariantNumeric: 'tabular-nums',
   },
   timestamp: {
-    fontSize: '12px',
-    color: '#94A3B8',
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text)',
     fontVariantNumeric: 'tabular-nums',
     direction: 'ltr',
-    textAlign: 'right',
+    textAlign: 'right' as const,
   },
 };
 

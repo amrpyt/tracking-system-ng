@@ -3,8 +3,6 @@ import { describe, it, expect } from 'vitest';
 // Test pure routing functions
 // Re-implement for unit testing without React
 
-type Route = { path: string };
-
 function matchRoute(routePath: string, currentPath: string): boolean {
   const pattern = routePath.replace(/:(\w+)/g, '([^/]+)');
   const regex = new RegExp(`^${pattern}$`);

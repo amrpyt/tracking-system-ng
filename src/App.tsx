@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { clientDb } from './lib/clientDb';
+import { useAuth } from './lib/useAuth';
 import { ErrorBoundary } from './lib/ErrorBoundary';
 import { LoginPage } from './pages/LoginPage';
 import { Dashboard } from './pages/Dashboard';
@@ -11,26 +11,29 @@ import { PermitDetailPage } from './pages/PermitDetailPage';
 import { DevicePermitFormPage } from './pages/DevicePermitFormPage';
 import { ExcavationPermitFormPage } from './pages/ExcavationPermitFormPage';
 import { UsersPage } from './pages/UsersPage';
-import { useRouter } from './lib/router';
+import { Sidebar } from './components/layout/Sidebar';
+import { matchRoute, type RouteDefinition, useRouter } from './lib/router';
 
 function AppRouter() {
-  const routes = useMemo(() => [
-    { path: '/', component: Dashboard },
-    { path: '/clients', component: ClientsPage },
-    { path: '/clients/:id', component: ClientProfilePage },
-    { path: '/dashboard', component: Dashboard },
-    { path: '/import', component: ImportPage },
-    { path: '/permits', component: PermitsPage },
-    { path: '/permits/device/new', component: DevicePermitFormPage },
-    { path: '/permits/device/:id', component: PermitDetailPage },
-    { path: '/permits/excavation/new', component: ExcavationPermitFormPage },
-    { path: '/permits/excavation/:id', component: PermitDetailPage },
-    { path: '/admin/users', component: UsersPage },
-  ], []);
+  const routes = useMemo<RouteDefinition[]>(
+    () => [
+      { path: '/' },
+      { path: '/clients' },
+      { path: '/clients/:id' },
+      { path: '/dashboard' },
+      { path: '/import' },
+      { path: '/permits' },
+      { path: '/permits/device/new' },
+      { path: '/permits/device/:id' },
+      { path: '/permits/excavation/new' },
+      { path: '/permits/excavation/:id' },
+      { path: '/admin/users' },
+    ],
+    []
+  );
 
-  // ALL hooks MUST be called before any conditional returns
-  const { isLoading, user, error } = clientDb.useAuth();
-  const { currentPath, navigate } = useRouter(routes);
+  const { isLoading, user, error } = useAuth();
+  const { currentPath, navigate, params } = useRouter(routes);
 
   if (isLoading) {
     return (
@@ -52,41 +55,44 @@ function AppRouter() {
     return <LoginPage />;
   }
 
-  // Find matching route
-  const matchedRoute = routes.find((route) => {
-    const pattern = route.path.replace(/:/g, '([^/]+)');
-    const regex = new RegExp(`^${pattern}$`);
-    return regex.test(currentPath);
-  });
+  const matchedRoute = routes.find((route) => matchRoute(route.path, currentPath));
 
-  if (matchedRoute) {
-    const RouteComponent = matchedRoute.component;
-    if (matchedRoute.path === '/clients/:id') {
-      const pattern = matchedRoute.path.replace(/:/g, '([^/]+)');
-      const regex = new RegExp(`^${pattern}$`);
-      const match = currentPath.match(regex);
-      const clientId = match ? match[1] : '';
-      return <RouteComponent clientId={clientId} onNavigate={navigate} />;
+  const renderPage = () => {
+    switch (matchedRoute?.path) {
+      case '/':
+      case '/dashboard':
+        return <Dashboard onNavigate={navigate} />;
+      case '/clients':
+        return <ClientsPage onNavigate={navigate} />;
+      case '/clients/:id':
+        return <ClientProfilePage clientId={params.id || ''} onNavigate={navigate} />;
+      case '/import':
+        return <ImportPage />;
+      case '/permits':
+        return <PermitsPage onNavigate={navigate} />;
+      case '/permits/device/new':
+        return <DevicePermitFormPage onNavigate={navigate} />;
+      case '/permits/device/:id':
+        return <PermitDetailPage id={params.id} type="device" onNavigate={navigate} />;
+      case '/permits/excavation/new':
+        return <ExcavationPermitFormPage onNavigate={navigate} />;
+      case '/permits/excavation/:id':
+        return <PermitDetailPage id={params.id} type="excavation" onNavigate={navigate} />;
+      case '/admin/users':
+        return <UsersPage />;
+      default:
+        return <Dashboard onNavigate={navigate} />;
     }
-    if (matchedRoute.path === '/permits/device/:id') {
-      const pattern = matchedRoute.path.replace(/:/g, '([^/]+)');
-      const regex = new RegExp(`^${pattern}$`);
-      const match = currentPath.match(regex);
-      const id = match ? match[1] : '';
-      return <RouteComponent id={id} type="device" onNavigate={navigate} />;
-    }
-    if (matchedRoute.path === '/permits/excavation/:id') {
-      const pattern = matchedRoute.path.replace(/:/g, '([^/]+)');
-      const regex = new RegExp(`^${pattern}$`);
-      const match = currentPath.match(regex);
-      const id = match ? match[1] : '';
-      return <RouteComponent id={id} type="excavation" onNavigate={navigate} />;
-    }
-    return <RouteComponent onNavigate={navigate} />;
-  }
+  };
 
-  // Default to dashboard
-  return <Dashboard />;
+  return (
+    <div style={styles.appLayout}>
+      <Sidebar currentPath={currentPath} onNavigate={navigate} />
+      <main style={styles.mainContent}>
+        {renderPage()}
+      </main>
+    </div>
+  );
 }
 
 function App() {
@@ -98,6 +104,18 @@ function App() {
 }
 
 const styles: Record<string, React.CSSProperties> = {
+  appLayout: {
+    display: 'flex',
+    minHeight: '100vh',
+  },
+  mainContent: {
+    flex: 1,
+    marginRight: 'var(--sidebar-width)',
+    minHeight: '100vh',
+    backgroundColor: 'var(--bg)',
+    display: 'flex',
+    flexDirection: 'column',
+  },
   centered: {
     display: 'flex',
     justifyContent: 'center',
@@ -105,12 +123,12 @@ const styles: Record<string, React.CSSProperties> = {
     height: '100vh',
   },
   loadingText: {
-    fontSize: '16px',
-    color: '#6b6375',
+    fontSize: 'var(--text-base)',
+    color: 'var(--text)',
   },
   errorText: {
-    fontSize: '16px',
-    color: '#DC2626',
+    fontSize: 'var(--text-base)',
+    color: 'var(--error)',
   },
 };
 

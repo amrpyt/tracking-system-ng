@@ -1,0 +1,23 @@
+- generic [ref=e4]:
+  - generic [ref=e5]:
+    - heading "نظام تتبع مكتب هندسي" [level=1] [ref=e6]
+    - paragraph [ref=e7]: إدارة تصاريح الحفر والأجهزة
+  - generic [ref=e8]:
+    - button "تسجيل الدخول" [ref=e9] [cursor=pointer]
+    - button "إنشاء حساب" [ref=e10] [cursor=pointer]
+  - generic [ref=e12]:
+    - heading "تسجيل الدخول" [level=2] [ref=e13]
+    - paragraph [ref=e14]: أدخل بريدك الإلكتروني وكلمة المرور
+    - generic [ref=e15]:
+      - generic [ref=e16]: البريد الإلكتروني
+      - generic [ref=e17]:
+        - img
+        - textbox "البريد الإلكتروني" [active] [ref=e18]:
+          - /placeholder: example@domain.com
+    - generic [ref=e19]:
+      - generic [ref=e20]: كلمة المرور
+      - generic [ref=e21]:
+        - img
+        - textbox "كلمة المرور" [ref=e22]:
+          - /placeholder: ••••••••
+    - button "تسجيل الدخول" [ref=e23] [cursor=pointer]

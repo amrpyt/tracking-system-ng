@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-type Route = {
+export type RouteDefinition = {
   path: string;
-  component: React.ComponentType;
 };
 
 type UseRouterReturn = {
@@ -11,52 +10,86 @@ type UseRouterReturn = {
   params: Record<string, string>;
 };
 
-export function useRouter(routes: Route[]): UseRouterReturn {
+export function matchRoute(routePath: string, currentPath: string): boolean {
+  const pattern = routePath.replace(/:(\w+)/g, '([^/]+)');
+  const regex = new RegExp(`^${pattern}$`);
+  return regex.test(currentPath);
+}
+
+export function extractRouteParams(
+  routePath: string,
+  currentPath: string
+): Record<string, string> {
+  const pattern = routePath.replace(/:(\w+)/g, '([^/]+)');
+  const regex = new RegExp(`^${pattern}$`);
+  const match = currentPath.match(regex);
+
+  if (!match) return {};
+
+  const paramNames = (routePath.match(/:\w+/g) || []).map((name) =>
+    name.slice(1)
+  );
+
+  return paramNames.reduce<Record<string, string>>((acc, name, index) => {
+    acc[name] = match[index + 1] || '';
+    return acc;
+  }, {});
+}
+
+export function useRouter(routes: RouteDefinition[]): UseRouterReturn {
   const [currentPath, setCurrentPath] = useState(() => {
+    // Handle both hash-based URLs (legacy) and path-based URLs
+    // Path-based: /clients, /permits/device/123
+    // Hash-based legacy: #/clients, #/permits/device/123
     const hash = window.location.hash.replace('#', '');
-    return hash || '/';
+    const pathname = window.location.pathname.replace(/^\//, '/') || '/';
+    return hash || pathname;
   });
-  const [params, setParams] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.replace('#', '') || '/';
-      setCurrentPath(hash);
+    const handlePopState = () => {
+      const path =
+        window.location.hash.replace('#', '') ||
+        window.location.pathname.replace(/^\//, '/') ||
+        '/';
+      setCurrentPath(path || '/');
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    const handleAnchorClick = (e: MouseEvent) => {
+      const target = (e.target as Element).closest('a');
+      if (!target) return;
+      const href = target.getAttribute('href');
+      if (!href || href.startsWith('http') || href.startsWith('mailto')) return;
+      if (href === '#' || href.startsWith('#')) return;
+      e.preventDefault();
+      const normalizedPath = href.startsWith('/') ? href : `/${href}`;
+      window.history.pushState(null, '', normalizedPath);
+      setCurrentPath(normalizedPath);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    document.addEventListener('click', handleAnchorClick);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      document.removeEventListener('click', handleAnchorClick);
+    };
   }, []);
 
-  useEffect(() => {
-    // Find matching route and extract params
-    for (const route of routes) {
-      const pattern = route.path.replace(/:/g, '([^/]+)');
-      const regex = new RegExp(`^${pattern}$`);
-      const match = currentPath.match(regex);
-
-      if (match) {
-        const paramNames = (route.path.match(/:/g) || []).map((_, i) =>
-          (route.path.match(/:\w+/g) || [])[i]?.slice(1) || `param${i}`
-        );
-        const extractedParams: Record<string, string> = {};
-        paramNames.forEach((name, i) => {
-          extractedParams[name] = match[i + 1] || '';
-        });
-        setParams(extractedParams);
-        return;
-      }
-    }
-    setParams({});
+  const params = useMemo(() => {
+    const matchedRoute = routes.find((route) =>
+      matchRoute(route.path, currentPath)
+    );
+    return matchedRoute
+      ? extractRouteParams(matchedRoute.path, currentPath)
+      : {};
   }, [currentPath, routes]);
 
   const navigate = (path: string) => {
-    window.location.hash = path;
+    // Best practice: pushState for SPA navigation without page reload
+    const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    window.history.pushState(null, '', normalizedPath);
+    setCurrentPath(normalizedPath);
   };
 
   return { currentPath, navigate, params };
-}
-
-export function Router({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
 }

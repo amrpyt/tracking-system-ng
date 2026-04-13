@@ -2,7 +2,6 @@ interface ImportProgressProps {
   current: number;
   total: number;
   errors: string[];
-  onComplete?: () => void;
 }
 
 export function ImportProgress({ current, total, errors }: ImportProgressProps) {
@@ -16,12 +15,10 @@ export function ImportProgress({ current, total, errors }: ImportProgressProps) 
       <h3 style={styles.title}>جاري الاستيراد...</h3>
 
       <div style={styles.progressSection}>
-        <div style={styles.progressBar}>
+        <div className="progress-bar" style={styles.progressBar}>
           <div
-            style={{
-              ...styles.progressFill,
-              width: `${percentage}%`,
-            }}
+            className="progress-bar-fill"
+            style={{ width: `${percentage}%` }}
           />
         </div>
         <div style={styles.progressText}>
@@ -33,7 +30,7 @@ export function ImportProgress({ current, total, errors }: ImportProgressProps) 
       </div>
 
       <div style={styles.batchInfo}>
-        <span style={styles.batchLabel}>الدفعة:</span>
+        <span className="badge badge-neutral">الدفعة:</span>
         <span style={styles.batchValue}>
           {currentBatch} / {totalBatches}
         </span>
@@ -70,32 +67,22 @@ export function ImportProgress({ current, total, errors }: ImportProgressProps) 
 
 const styles: Record<string, React.CSSProperties> = {
   container: {
-    padding: '16px',
+    padding: 'var(--space-4)',
     maxWidth: '600px',
     margin: '0 auto',
   },
   title: {
-    fontSize: '20px',
-    fontWeight: '600',
-    color: '#1a1a2e',
-    marginBottom: '24px',
-    textAlign: 'center',
+    fontSize: 'var(--text-xl)',
+    fontWeight: 600,
+    color: 'var(--text-h)',
+    marginBottom: 'var(--space-6)',
+    textAlign: 'center' as const,
   },
   progressSection: {
-    marginBottom: '16px',
+    marginBottom: 'var(--space-4)',
   },
   progressBar: {
-    height: '12px',
-    backgroundColor: '#e5e5e5',
-    borderRadius: '6px',
-    overflow: 'hidden',
-    marginBottom: '8px',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: '#4f46e5',
-    transition: 'width 0.3s ease',
-    borderRadius: '6px',
+    marginBottom: 'var(--space-2)',
   },
   progressText: {
     display: 'flex',
@@ -103,75 +90,71 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
   },
   percentage: {
-    fontSize: '24px',
-    fontWeight: '700',
-    color: '#4f46e5',
+    fontSize: 'var(--text-2xl)',
+    fontWeight: 700,
+    color: 'var(--accent)',
   },
   count: {
-    fontSize: '14px',
-    color: '#6b6375',
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text)',
   },
   batchInfo: {
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: '8px',
-    padding: '12px',
-    backgroundColor: '#f8f9fa',
-    borderRadius: '8px',
-    marginBottom: '16px',
-  },
-  batchLabel: {
-    fontSize: '14px',
-    color: '#6b6375',
+    gap: 'var(--space-2)',
+    padding: 'var(--space-3)',
+    backgroundColor: 'rgba(0,0,0,0.03)',
+    borderRadius: 'var(--radius-md)',
+    marginBottom: 'var(--space-4)',
   },
   batchValue: {
-    fontSize: '14px',
-    fontWeight: '600',
-    color: '#1a1a2e',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 600,
+    color: 'var(--text-h)',
   },
   errorsSection: {
-    marginTop: '24px',
-    padding: '16px',
-    backgroundColor: '#fef2f2',
-    borderRadius: '8px',
-    border: '1px solid #fecaca',
+    marginTop: 'var(--space-6)',
+    padding: 'var(--space-4)',
+    backgroundColor: 'var(--error-bg)',
+    borderRadius: 'var(--radius-md)',
+    border: '1px solid var(--error-border)',
   },
   errorsTitle: {
-    fontSize: '14px',
-    fontWeight: '600',
-    color: '#991b1b',
-    marginBottom: '8px',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 600,
+    color: 'var(--error)',
+    marginBottom: 'var(--space-2)',
   },
   errorsList: {
     listStyle: 'none',
     padding: 0,
     margin: 0,
     maxHeight: '150px',
-    overflowY: 'auto',
+    overflowY: 'auto' as const,
   },
   errorItem: {
-    fontSize: '12px',
-    color: '#991b1b',
-    padding: '4px 0',
-    borderBottom: '1px solid #fecaca',
+    fontSize: 'var(--text-xs)',
+    color: 'var(--error)',
+    padding: 'var(--space-1) 0',
+    borderBottom: '1px solid var(--error-border)',
   },
   moreErrors: {
-    fontSize: '12px',
-    color: '#6b6375',
-    fontStyle: 'italic',
-    padding: '4px 0',
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text)',
+    fontStyle: 'italic' as const,
+    padding: 'var(--space-1) 0',
   },
   completeSection: {
-    marginTop: '24px',
-    padding: '16px',
-    backgroundColor: '#dcfce7',
-    borderRadius: '8px',
-    textAlign: 'center',
+    marginTop: 'var(--space-6)',
+    padding: 'var(--space-4)',
+    backgroundColor: 'var(--success-bg)',
+    borderRadius: 'var(--radius-md)',
+    textAlign: 'center' as const,
   },
   completeText: {
-    fontSize: '16px',
-    fontWeight: '600',
-    color: '#166534',
+    fontSize: 'var(--text-base)',
+    fontWeight: 600,
+    color: 'var(--success)',
   },
 };

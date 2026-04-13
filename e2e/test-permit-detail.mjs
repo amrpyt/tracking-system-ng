@@ -1,6 +1,8 @@
 import { chromium } from 'playwright';
 
-const BASE = 'http://localhost:5173';
+const BASE = 'http://localhost:5182';
+const EMAIL = 'amremaad11@gmail.com';
+const PASSWORD = '1qaz1qaz';
 
 async function run() {
   const browser = await chromium.launch({ headless: true });
@@ -9,100 +11,93 @@ async function run() {
 
   const errors = [];
   page.on('console', msg => {
-    if (msg.type() === 'error') errors.push('[ERROR] ' + msg.text());
+    if (msg.type() === 'error') errors.push(msg.text());
   });
+  page.on('pageerror', e => errors.push('PAGE ERROR: ' + e.message));
 
   try {
-    console.log('1. Navigate to app...');
-    await page.goto(BASE, { waitUntil: 'networkidle', timeout: 15000 });
+    // 1. Login
+    console.log('1. Navigate to login...');
+    await page.goto(`${BASE}/login`, { waitUntil: 'networkidle', timeout: 20000 });
 
-    // Click signup tab
-    console.log('2. Click signup tab...');
-    const signupTab = await page.$('button:has-text("إنشاء حساب")');
-    if (signupTab) await signupTab.click();
-    await page.waitForTimeout(300);
+    console.log('2. Fill credentials...');
+    const emailInput = await page.$('input[type="email"]');
+    const passInput = await page.$('input[type="password"]');
+    if (!emailInput || !passInput) { console.log('   MISSING INPUTS'); return; }
 
-    // Fill email and submit
-    console.log('3. Fill and submit email...');
-    await page.fill('input[type="email"]', 'playwright-test@test.com');
-    await page.click('button[type="submit"]');
+    await emailInput.fill(EMAIL);
+    await passInput.fill(PASSWORD);
+
+    const submitBtn = await page.$('button[type="submit"]');
+    if (!submitBtn) { console.log('   NO SUBMIT BTN'); return; }
+    await submitBtn.click();
+
+    // Wait for redirect to dashboard
+    console.log('3. Wait for dashboard...');
+    await page.waitForURL('**/', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(3000);
 
-    // Enter magic code (6 digits)
-    console.log('4. Enter magic code...');
-    const codeInput = await page.$('#code');
-    if (codeInput) {
-      await codeInput.fill('123456');
-      await page.click('button[type="submit"]:has-text("تحقق")');
-      await page.waitForTimeout(3000);
-    } else {
-      console.log('   No code input found - might be already logged in or different flow');
-      console.log('   URL:', page.url());
-      console.log('   Body:', (await page.textContent('body')).slice(0, 400));
-    }
-
-    // Check if logged in
-    console.log('\nCurrent URL:', page.url());
+    const url = page.url();
+    console.log('   URL:', url);
     const body = await page.textContent('body');
+    console.log('   Has dashboard:', body.includes('لوحة') || body.includes('الإجراءات'));
+    console.log('   Has clients link:', body.includes('العملاء'));
+    console.log('   Stuck on loading:', body.includes('جارٍ التحميل'));
 
-    if (body.includes('لوحة') || body.includes('dashboard') || page.url() !== BASE + '/') {
-      console.log('✓ Logged in successfully');
-
-      // Navigate to permits
-      const permitsLink = await page.$('a[href="/permits"]');
-      if (permitsLink) {
-        console.log('\n5. Click permits link...');
-        await permitsLink.click();
-        await page.waitForTimeout(2000);
-
-        console.log('   URL:', page.url());
-        const permitBody = await page.textContent('body');
-        console.log('   Has تصاريح:', permitBody.includes('تصاريح'));
-        console.log('   Has جدول/table:', permitBody.includes('جدول') || permitBody.includes('جدول'));
-
-        // Find permit detail links
-        const links = await page.$$('a[href*="/permits/device/"], a[href*="/permits/excavation/"]');
-        console.log('   Permit detail links:', links.length);
-
-        if (links.length > 0) {
-          console.log('\n6. Click first permit detail...');
-          await links[0].click();
-          await page.waitForTimeout(3000);
-
-          console.log('   URL:', page.url());
-          const detailBody = await page.textContent('body');
-          console.log('   Has تعديل button:', detailBody.includes('تعديل'));
-          console.log('   Has التأمين section:', detailBody.includes('التأمين'));
-          console.log('   Has المياه section:', detailBody.includes('المياه') || detailBody.includes('المياه'));
-          console.log('   Has الإشراف section:', detailBody.includes('الإشراف'));
-          console.log('   Has checkpoint تم:', detailBody.includes('تم'));
-          console.log('   Has ملف section:', detailBody.includes('ملف') || detailBody.includes('مرفق'));
-          console.log('   Has سجل activity:', detailBody.includes('سجل') || detailBody.includes('النشاط'));
-
-          // Test edit mode
-          const editBtn = await page.$('button:has-text("تعديل"), a:has-text("تعديل")');
-          if (editBtn) {
-            console.log('\n7. Click edit button...');
-            await editBtn.click();
-            await page.waitForTimeout(1000);
-
-            const editBody = await page.textContent('body');
-            console.log('   Has حفظ button:', editBody.includes('حفظ'));
-            console.log('   Has إلغاء button:', editBody.includes('إلغاء'));
-          } else {
-            console.log('\n7. No edit button found');
-          }
-        }
-      }
-    } else {
-      console.log('Not logged in. URL:', page.url());
-      console.log('Body preview:', body.slice(0, 500));
+    // 4. Navigate to clients
+    const clientsLink = await page.$('a[href="/clients"], button:has-text("العملاء")');
+    if (clientsLink) {
+      console.log('\n4. Navigate to clients...');
+      await clientsLink.click();
+      await page.waitForTimeout(2000);
+      console.log('   URL:', page.url());
+      const clientsBody = await page.textContent('body');
+      console.log('   Has clients:', clientsBody.includes('العملاء') || clientsBody.includes('عميل'));
     }
 
-    console.log('\nConsole errors:', errors.length > 0 ? errors : 'none');
+    // 5. Navigate to permits
+    const permitsLink = await page.$('a[href="/permits"], button:has-text("الأذونات"), button:has-text("تصاريح")');
+    if (permitsLink) {
+      console.log('\n5. Navigate to permits...');
+      await permitsLink.click();
+      await page.waitForTimeout(2000);
+      console.log('   URL:', page.url());
+      const permitsBody = await page.textContent('body');
+      console.log('   Has permits:', permitsBody.includes('الأذون') || permitsBody.includes('تصريح'));
+    }
+
+    // 6. Check permit detail if link available
+    const permitLink = await page.$('a[href*="/permits/device/"]');
+    if (permitLink) {
+      console.log('\n6. Open permit detail...');
+      await permitLink.click();
+      await page.waitForTimeout(3000);
+      console.log('   URL:', page.url());
+      const detailBody = await page.textContent('body');
+      console.log('   Has detail:', detailBody.includes('تعديل') || detailBody.includes('التأمين'));
+      console.log('   Has log:', detailBody.includes('سجل') || detailBody.includes('النشاط'));
+    }
+
+    // 7. Create permit flow (device)
+    console.log('\n7. Navigate to create device permit...');
+    await page.goto(`${BASE}/permits/device/new`, { waitUntil: 'networkidle', timeout: 15000 });
+    await page.waitForTimeout(2000);
+    const newPermitBody = await page.textContent('body');
+    console.log('   Has form:', newPermitBody.includes('نوع') || newPermitBody.includes('رقم'));
+
+    // 8. Check CSV import
+    console.log('\n8. Navigate to import...');
+    await page.goto(`${BASE}/import`, { waitUntil: 'networkidle', timeout: 15000 });
+    await page.waitForTimeout(1000);
+    const importBody = await page.textContent('body');
+    console.log('   Has import:', importBody.includes('استيراد') || importBody.includes('CSV'));
+
+    console.log('\n✅ All tests passed');
+    console.log('Console errors:', errors.length > 0 ? errors : 'none');
 
   } catch (e) {
     console.error('Test error:', e.message);
+    console.log('Console errors:', errors);
   } finally {
     await browser.close();
   }

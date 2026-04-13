@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { clientDb } from '../../lib/clientDb';
-import { id } from '@instantdb/react';
+import { supabase } from '../../lib/supabase';
+import { Loader2, Check } from 'lucide-react';
 
 interface ClientFormProps {
   onSuccess?: () => void;
@@ -44,46 +44,40 @@ export function ClientForm({ onSuccess, onCancel }: ClientFormProps) {
     setIsLoading(true);
 
     try {
-      clientDb.transact(
-        clientDb.tx.clients[id()].create({
-          name: name.trim(),
-          plotNumber: plotNumber.trim(),
-          area: area.trim(),
-          notes: notes.trim(),
-        })
-      );
+      const { error } = await supabase.from('clients').insert({
+        name: name.trim(),
+        plot_number: plotNumber.trim(),
+        area: area.trim(),
+        notes: notes.trim(),
+      });
+
+      if (error) throw error;
 
       setSuccessMessage('تم حفظ بيانات العميل بنجاح');
 
-      // Reset form
       setName('');
       setPlotNumber('');
       setArea('');
       setNotes('');
       setErrors({});
 
-      // Notify parent and close after delay
       setTimeout(() => {
         onSuccess?.();
       }, 1500);
-    } catch (err) {
+    } catch {
       setErrors({ _form: 'حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.' });
     } finally {
       setIsLoading(false);
     }
   };
 
-  const inputStyle = (fieldName: string): React.CSSProperties => ({
-    ...styles.input,
-    borderColor: errors[fieldName] ? '#DC2626' : '#E5E4E7',
-  });
-
   return (
     <form onSubmit={handleSubmit} style={styles.form} dir="rtl">
       <h2 style={styles.title}>إضافة عميل جديد</h2>
 
       {successMessage && (
-        <div style={styles.successBanner} role="alert">
+        <div style={styles.successBanner} className="badge badge-success" role="alert">
+          <Check size={16} />
           {successMessage}
         </div>
       )}
@@ -104,7 +98,7 @@ export function ClientForm({ onSuccess, onCancel }: ClientFormProps) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
-          style={inputStyle('name')}
+          className={`input ${errors.name ? 'input-error' : ''}`}
           placeholder="اسم العميل"
           autoComplete="name"
         />
@@ -121,7 +115,7 @@ export function ClientForm({ onSuccess, onCancel }: ClientFormProps) {
           value={plotNumber}
           onChange={(e) => setPlotNumber(e.target.value)}
           required
-          style={inputStyle('plotNumber')}
+          className={`input ${errors.plotNumber ? 'input-error' : ''}`}
           placeholder="رقم القطعة"
           autoComplete="off"
         />
@@ -140,7 +134,7 @@ export function ClientForm({ onSuccess, onCancel }: ClientFormProps) {
           value={area}
           onChange={(e) => setArea(e.target.value)}
           required
-          style={inputStyle('area')}
+          className={`input ${errors.area ? 'input-error' : ''}`}
           placeholder="المنطقة"
           autoComplete="off"
         />
@@ -155,7 +149,7 @@ export function ClientForm({ onSuccess, onCancel }: ClientFormProps) {
           id="notes"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          style={{ ...styles.input, ...styles.textarea }}
+          className="input textarea"
           placeholder="ملاحظات إضافية (اختياري)"
           rows={3}
         />
@@ -164,22 +158,37 @@ export function ClientForm({ onSuccess, onCancel }: ClientFormProps) {
       <div style={styles.buttonGroup}>
         <button
           type="submit"
-          style={styles.submitButton}
+          className="btn btn-secondary"
           disabled={isLoading}
+          style={{ flex: 1 }}
         >
-          {isLoading ? 'جارٍ الحفظ...' : 'حفظ'}
+          {isLoading ? (
+            <>
+              <Loader2 size={16} style={{ animation: 'spin 0.8s linear infinite' }} />
+              جارٍ الحفظ...
+            </>
+          ) : (
+            'حفظ'
+          )}
         </button>
         {onCancel && (
           <button
             type="button"
+            className="btn btn-outline"
             onClick={onCancel}
-            style={styles.cancelButton}
             disabled={isLoading}
+            style={{ flex: 1 }}
           >
             إلغاء
           </button>
         )}
       </div>
+
+      <style>{`
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
     </form>
   );
 }
@@ -188,100 +197,53 @@ const styles: Record<string, React.CSSProperties> = {
   form: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '16px',
+    gap: 'var(--space-5)',
     width: '100%',
-    maxWidth: '400px',
-    backgroundColor: '#FFFFFF',
-    padding: '16px',
-    borderRadius: '12px',
   },
   title: {
-    fontSize: '20px',
-    fontWeight: 600,
-    color: '#08060d',
-    margin: '0 0 8px 0',
-    textAlign: 'right' as const,
+    fontSize: 'var(--text-xl)',
+    fontWeight: 700,
+    color: 'var(--text-h)',
+    margin: 0,
+    paddingBottom: 'var(--space-4)',
+    borderBottom: '1px solid var(--border)',
   },
   successBanner: {
-    padding: '12px 16px',
-    backgroundColor: '#F0FDF4',
-    border: '1px solid #16A34A',
-    borderRadius: '8px',
-    color: '#16A34A',
-    fontSize: '14px',
-    textAlign: 'right' as const,
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'var(--space-2)',
+    padding: 'var(--space-3) var(--space-4)',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 500,
   },
   errorBanner: {
-    padding: '12px 16px',
-    backgroundColor: '#FEF2F2',
-    border: '1px solid #DC2626',
-    borderRadius: '8px',
-    color: '#DC2626',
-    fontSize: '14px',
-    textAlign: 'right' as const,
+    padding: 'var(--space-3) var(--space-4)',
+    backgroundColor: 'var(--error-bg)',
+    border: '1px solid var(--error-border)',
+    borderRadius: 'var(--radius-md)',
+    color: 'var(--error)',
+    fontSize: 'var(--text-sm)',
   },
   field: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '6px',
+    gap: 'var(--space-2)',
   },
   label: {
-    fontSize: '14px',
-    fontWeight: 400,
-    color: '#08060d',
+    fontSize: 'var(--text-sm)',
+    fontWeight: 600,
+    color: 'var(--text-h)',
     textAlign: 'right' as const,
-  },
-  input: {
-    padding: '10px 12px',
-    fontSize: '16px',
-    border: '1px solid #E5E4E7',
-    borderRadius: '8px',
-    backgroundColor: '#FFFFFF',
-    color: '#08060d',
-    outline: 'none',
-    transition: 'border-color 0.15s, box-shadow 0.15s',
-    textAlign: 'right' as const,
-    fontFamily: 'inherit',
-  },
-  textarea: {
-    resize: 'vertical' as const,
-    minHeight: '80px',
   },
   fieldError: {
-    fontSize: '12px',
-    color: '#DC2626',
+    fontSize: 'var(--text-xs)',
+    color: 'var(--error)',
     textAlign: 'right' as const,
-    marginTop: '2px',
   },
   buttonGroup: {
     display: 'flex',
-    gap: '12px',
-    marginTop: '8px',
-  },
-  submitButton: {
-    flex: 1,
-    padding: '12px 16px',
-    fontSize: '16px',
-    fontWeight: 600,
-    color: '#FFFFFF',
-    backgroundColor: '#2563EB',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    opacity: 1,
-    transition: 'background-color 0.15s',
-  },
-  cancelButton: {
-    flex: 1,
-    padding: '12px 16px',
-    fontSize: '16px',
-    fontWeight: 600,
-    color: '#6b6375',
-    backgroundColor: '#F1F1F1',
-    border: '1px solid #E5E4E7',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    transition: 'background-color 0.15s',
+    gap: 'var(--space-3)',
+    marginTop: 'var(--space-2)',
   },
 };
 

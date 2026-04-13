@@ -13,8 +13,7 @@
     "test:ui": "vitest --ui"
   },
   "dependencies": {
-    "@instantdb/core": "^1.0.1",
-    "@instantdb/react": "^1.0.1",
+    "@supabase/supabase-js": "^2.103.0",
     "lucide-react": "^1.8.0",
     "papaparse": "^5.5.3",
     "react": "^19.2.4",
@@ -33,7 +32,6 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
-    "instant-cli": "^0.17.21",
     "jsdom": "^29.0.2",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.58.0",

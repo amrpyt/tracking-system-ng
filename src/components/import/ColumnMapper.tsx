@@ -1,4 +1,5 @@
 import { getAvailableFields } from '../../lib/csvParser';
+import { CheckCircle2 } from 'lucide-react';
 
 interface ColumnMapperProps {
   csvHeaders: string[];
@@ -15,7 +16,7 @@ export function ColumnMapper({
 
   return (
     <div style={styles.container}>
-      <h3 style={styles.title}>تعيين الأعمدة (Column Mapping)</h3>
+      <h3 style={styles.title}>تعيين الأعمدة</h3>
       <p style={styles.description}>
         تحقق من تعيين الأعمدة وقم بتعديلها يدوياً إذا لزم الأمر
       </p>
@@ -33,23 +34,27 @@ export function ColumnMapper({
             {csvHeaders.map((header, index) => {
               const currentMapping = detectedMappings.get(header);
               return (
-                <tr key={index} style={styles.tr}>
+                <tr key={index}>
                   <td style={styles.td}>{header}</td>
                   <td style={styles.td}>
                     {currentMapping ? (
-                      <span style={styles.mappedBadge}>{currentMapping}</span>
+                      <span className="badge badge-success" style={styles.mappedBadge}>
+                        <CheckCircle2 size={12} />
+                        {currentMapping}
+                      </span>
                     ) : (
-                      <span style={styles.skipBadge}>تخطي</span>
+                      <span className="badge badge-neutral">تخطي</span>
                     )}
                   </td>
                   <td style={styles.td}>
                     <select
+                      className="input select"
+                      style={styles.select}
                       value={currentMapping || ''}
                       onChange={(e) => {
                         const value = e.target.value;
                         onMappingChange(header, value || null);
                       }}
-                      style={styles.select}
                     >
                       <option value="">-- تخطي --</option>
                       <optgroup label="حقول العميل">
@@ -87,69 +92,50 @@ export function ColumnMapper({
 
 const styles: Record<string, React.CSSProperties> = {
   container: {
-    padding: '16px',
+    padding: 'var(--space-4)',
   },
   title: {
-    fontSize: '18px',
-    fontWeight: '600',
-    color: '#1a1a2e',
-    marginBottom: '8px',
+    fontSize: 'var(--text-lg)',
+    fontWeight: 600,
+    color: 'var(--text-h)',
+    marginBottom: 'var(--space-2)',
   },
   description: {
-    fontSize: '14px',
-    color: '#6b6375',
-    marginBottom: '16px',
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text)',
+    marginBottom: 'var(--space-4)',
   },
   tableWrapper: {
-    overflowX: 'auto',
-    borderRadius: '8px',
-    border: '1px solid #e5e5e5',
+    overflowX: 'auto' as const,
+    borderRadius: 'var(--radius-md)',
+    border: '1px solid var(--border)',
   },
   table: {
     width: '100%',
     borderCollapse: 'collapse',
-    fontSize: '14px',
+    fontSize: 'var(--text-sm)',
   },
   th: {
-    backgroundColor: '#f8f9fa',
-    padding: '12px 16px',
-    textAlign: 'right',
-    fontWeight: '600',
-    color: '#1a1a2e',
-    borderBottom: '1px solid #e5e5e5',
+    backgroundColor: 'rgba(0,0,0,0.02)',
+    padding: 'var(--space-3) var(--space-4)',
+    textAlign: 'right' as const,
+    fontWeight: 600,
+    color: 'var(--text-h)',
+    borderBottom: '1px solid var(--border)',
   },
   tr: {
-    borderBottom: '1px solid #e5e5e5',
+    borderBottom: '1px solid var(--border)',
   },
   td: {
-    padding: '12px 16px',
-    color: '#1a1a2e',
+    padding: 'var(--space-3) var(--space-4)',
+    color: 'var(--text-h)',
   },
   mappedBadge: {
-    display: 'inline-block',
-    padding: '4px 8px',
-    backgroundColor: '#dcfce7',
-    color: '#166534',
-    borderRadius: '4px',
-    fontSize: '12px',
-    fontWeight: '500',
-  },
-  skipBadge: {
-    display: 'inline-block',
-    padding: '4px 8px',
-    backgroundColor: '#f3f4f6',
-    color: '#6b6375',
-    borderRadius: '4px',
-    fontSize: '12px',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 'var(--space-1)',
   },
   select: {
-    padding: '8px 12px',
-    borderRadius: '6px',
-    border: '1px solid #e5e5e5',
-    fontSize: '14px',
-    color: '#1a1a2e',
-    backgroundColor: '#fff',
-    cursor: 'pointer',
     minWidth: '150px',
   },
 };

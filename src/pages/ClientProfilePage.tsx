@@ -1,5 +1,11 @@
-import { clientDb } from '../lib/clientDb';
+import { useEffect, useState } from 'react';
 import { ChevronRight, Plus } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import type {
+  ClientRecord,
+  DevicePermitRecord,
+  ExcavationPermitRecord,
+} from '../lib/types';
 
 interface ClientProfilePageProps {
   clientId: string;
@@ -7,84 +13,82 @@ interface ClientProfilePageProps {
 }
 
 export function ClientProfilePage({ clientId, onNavigate }: ClientProfilePageProps) {
-  // Query the specific client
-  const { data: clientData, isLoading: clientLoading } = clientDb.useQuery({
-    clients: { where: { id: clientId } },
-  });
+  const [client, setClient] = useState<ClientRecord | null>(null);
+  const [devicePermits, setDevicePermits] = useState<DevicePermitRecord[]>([]);
+  const [excavationPermits, setExcavationPermits] = useState<ExcavationPermitRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const client = clientData?.clients?.[0];
+  useEffect(() => {
+    const fetchData = async () => {
+      const [clientRes, dpRes, epRes] = await Promise.all([
+        supabase.from('clients').select('*').eq('id', clientId).single(),
+        supabase.from('device_permits').select('*').eq('client_id', clientId),
+        supabase.from('excavation_permits').select('*').eq('client_id', clientId),
+      ]);
 
-  // Query device permits linked to this client
-  const { data: devicePermitsData } = clientDb.useQuery({
-    devicePermits: { where: { clientId } },
-  });
+      if (!clientRes.error && clientRes.data) setClient(clientRes.data as ClientRecord);
+      if (!dpRes.error) setDevicePermits(dpRes.data as DevicePermitRecord[]);
+      if (!epRes.error) setExcavationPermits(epRes.data as ExcavationPermitRecord[]);
+      setIsLoading(false);
+    };
 
-  // Query excavation permits linked to this client
-  const { data: excavationPermitsData } = clientDb.useQuery({
-    excavationPermits: { where: { clientId } },
-  });
+    fetchData();
+  }, [clientId]);
 
-  const devicePermits = devicePermitsData?.devicePermits || [];
-  const excavationPermits = excavationPermitsData?.excavationPermits || [];
+  const handleBack = () => onNavigate?.('/clients');
 
-  const handleBack = () => {
-    onNavigate?.('#clients');
+  const getStatusClass = (status: string): string => {
+    if (status === 'تم') return 'badge badge-success';
+    if (status === 'ت') return 'badge badge-warning';
+    if (status && status.trim()) return 'badge badge-info';
+    return 'badge badge-neutral';
   };
 
-  const getStatusColor = (status: string): string => {
-    if (status === 'تم') return '#16A34A';
-    if (status === 'ت') return '#D97706';
-    if (status && status.trim()) return '#2563EB';
-    return '#94A3B8';
-  };
-
-  const getStatusStyle = (status: string): React.CSSProperties => ({
-    padding: '4px 8px',
-    borderRadius: '6px',
-    fontSize: '12px',
-    fontWeight: 500,
-    backgroundColor: `${getStatusColor(status)}20`,
-    color: getStatusColor(status),
-    display: 'inline-block',
-  });
-
-  if (clientLoading) {
+  if (isLoading) {
     return (
-      <div style={styles.container} dir="rtl">
-        <div style={styles.loadingContainer}>
-          <p style={styles.loadingText}>جارٍ التحميل...</p>
-        </div>
+      <div style={styles.container}>
+        <header className="page-header">
+          <button className="btn btn-ghost" onClick={handleBack}>
+            <ChevronRight size={20} />
+          </button>
+          <h1 className="page-title">ملف العميل</h1>
+        </header>
+        <main className="page-content">
+          <div style={styles.loadingContainer}>
+            <div className="spinner" />
+          </div>
+        </main>
       </div>
     );
   }
 
   if (!client) {
     return (
-      <div style={styles.container} dir="rtl">
-        <header style={styles.header}>
-          <button onClick={handleBack} style={styles.backButton}>
+      <div style={styles.container}>
+        <header className="page-header">
+          <button className="btn btn-ghost" onClick={handleBack}>
             <ChevronRight size={20} />
           </button>
-          <h1 style={styles.title}>العميل غير موجود</h1>
+          <h1 className="page-title">العميل غير موجود</h1>
         </header>
       </div>
     );
   }
 
   return (
-    <div style={styles.container} dir="rtl">
-      <header style={styles.header}>
-        <button onClick={handleBack} style={styles.backButton}>
+    <div style={styles.container}>
+      <header className="page-header">
+        <button className="btn btn-ghost" onClick={handleBack}>
           <ChevronRight size={20} />
         </button>
-        <h1 style={styles.title}>ملف العميل</h1>
+        <h1 className="page-title">ملف العميل</h1>
       </header>
 
-      <main style={styles.main}>
-        {/* Client Info Section */}
+      <main className="page-content" style={styles.main}>
+        {/* Client Info */}
         <section style={styles.section}>
           <h2 style={styles.sectionTitle}>معلومات العميل</h2>
-          <div style={styles.infoCard}>
+          <div className="card" style={styles.infoCard}>
             <div style={styles.infoGrid}>
               <div style={styles.infoItem}>
                 <span style={styles.infoLabel}>الاسم</span>
@@ -92,7 +96,7 @@ export function ClientProfilePage({ clientId, onNavigate }: ClientProfilePagePro
               </div>
               <div style={styles.infoItem}>
                 <span style={styles.infoLabel}>رقم القطعة</span>
-                <span style={styles.infoValue} dir="ltr">{client.plotNumber}</span>
+                <span style={styles.infoValue} dir="ltr">{client.plot_number}</span>
               </div>
               <div style={styles.infoItem}>
                 <span style={styles.infoLabel}>المنطقة</span>
@@ -108,13 +112,13 @@ export function ClientProfilePage({ clientId, onNavigate }: ClientProfilePagePro
           </div>
         </section>
 
-        {/* Device Permits Section */}
+        {/* Device Permits */}
         <section style={styles.section}>
           <div style={styles.sectionHeader}>
             <h2 style={styles.sectionTitle}>رخص الجهاز</h2>
             <button
-              style={styles.addPermitButton}
-              onClick={() => onNavigate?.('#permits/new')}
+              className="btn btn-outline btn-sm"
+              onClick={() => onNavigate?.('/permits/device/new')}
             >
               <Plus size={16} />
               إضافة تصريح جهاز
@@ -122,97 +126,97 @@ export function ClientProfilePage({ clientId, onNavigate }: ClientProfilePagePro
           </div>
 
           {devicePermits.length === 0 ? (
-            <div style={styles.emptyPermits}>
-              <p style={styles.emptyPermitsText}>لا توجد تصاريح جهاز لهذا العميل</p>
+            <div className="empty-state" style={styles.emptyState}>
+              <p className="empty-state-body">لا توجد تصاريح جهاز لهذا العميل</p>
             </div>
           ) : (
             <div style={styles.permitsList}>
               {devicePermits.map((permit) => (
-                <div key={permit.id} style={styles.permitCard}>
+                <div key={permit.id} className="card" style={styles.permitCard}>
                   <h3 style={styles.permitTitle}>رخصة جهاز</h3>
                   <div style={styles.checkpointsGrid}>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>تقديم التأمين</span>
-                      <span style={getStatusStyle(permit.insuranceSubmit)}>
-                        {permit.insuranceSubmit || '—'}
+                      <span className={getStatusClass(permit.insurance_submit || '')}>
+                        {permit.insurance_submit || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>استلام التأمين</span>
-                      <span style={getStatusStyle(permit.insuranceReceive)}>
-                        {permit.insuranceReceive || '—'}
+                      <span className={getStatusClass(permit.insurance_receive || '')}>
+                        {permit.insurance_receive || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>تاريخ التأمين</span>
-                      <span style={getStatusStyle(permit.insuranceDate)}>
-                        {permit.insuranceDate || '—'}
+                      <span className={getStatusClass(permit.insurance_date || '')}>
+                        {permit.insurance_date || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>دفع التأمين</span>
-                      <span style={getStatusStyle(permit.insurancePayment)}>
-                        {permit.insurancePayment || '—'}
+                      <span className={getStatusClass(permit.insurance_payment || '')}>
+                        {permit.insurance_payment || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>تقديم عداد المياه</span>
-                      <span style={getStatusStyle(permit.waterMeterSubmit)}>
-                        {permit.waterMeterSubmit || '—'}
+                      <span className={getStatusClass(permit.water_meter_submit || '')}>
+                        {permit.water_meter_submit || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>دفع عداد المياه</span>
-                      <span style={getStatusStyle(permit.waterMeterPayment)}>
-                        {permit.waterMeterPayment || '—'}
+                      <span className={getStatusClass(permit.water_meter_payment || '')}>
+                        {permit.water_meter_payment || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>تقديم الإشراف</span>
-                      <span style={getStatusStyle(permit.supervisionSubmit)}>
-                        {permit.supervisionSubmit || '—'}
+                      <span className={getStatusClass(permit.supervision_submit || '')}>
+                        {permit.supervision_submit || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>استلام الإشراف</span>
-                      <span style={getStatusStyle(permit.supervisionReceive)}>
-                        {permit.supervisionReceive || '—'}
+                      <span className={getStatusClass(permit.supervision_receive || '')}>
+                        {permit.supervision_receive || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>تصدير الإشراف</span>
-                      <span style={getStatusStyle(permit.supervisionExport)}>
-                        {permit.supervisionExport || '—'}
+                      <span className={getStatusClass(permit.supervision_export || '')}>
+                        {permit.supervision_export || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>تقديم التعدين</span>
-                      <span style={getStatusStyle(permit.miningSubmit)}>
-                        {permit.miningSubmit || '—'}
+                      <span className={getStatusClass(permit.mining_submit || '')}>
+                        {permit.mining_submit || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>دفع التعدين</span>
-                      <span style={getStatusStyle(permit.miningPayment)}>
-                        {permit.miningPayment || '—'}
+                      <span className={getStatusClass(permit.mining_payment || '')}>
+                        {permit.mining_payment || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>المصروفات الكلية</span>
-                      <span style={getStatusStyle(permit.totalExpense)}>
-                        {permit.totalExpense || '—'}
+                      <span className={getStatusClass(permit.total_expense || '')}>
+                        {permit.total_expense || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>المدفوع للمكتب</span>
-                      <span style={getStatusStyle(permit.paidToOffice)}>
-                        {permit.paidToOffice || '—'}
+                      <span className={getStatusClass(permit.paid_to_office || '')}>
+                        {permit.paid_to_office || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>المبلغ المستحق</span>
-                      <span style={getStatusStyle(permit.amountDue)}>
-                        {permit.amountDue || '—'}
+                      <span className={getStatusClass(permit.amount_due || '')}>
+                        {permit.amount_due || '—'}
                       </span>
                     </div>
                   </div>
@@ -222,13 +226,13 @@ export function ClientProfilePage({ clientId, onNavigate }: ClientProfilePagePro
           )}
         </section>
 
-        {/* Excavation Permits Section */}
+        {/* Excavation Permits */}
         <section style={styles.section}>
           <div style={styles.sectionHeader}>
             <h2 style={styles.sectionTitle}>تصاريح الحفر</h2>
             <button
-              style={styles.addPermitButton}
-              onClick={() => onNavigate?.('#permits/excavation/new')}
+              className="btn btn-outline btn-sm"
+              onClick={() => onNavigate?.('/permits/excavation/new')}
             >
               <Plus size={16} />
               إضافة تصريح حفر
@@ -236,31 +240,31 @@ export function ClientProfilePage({ clientId, onNavigate }: ClientProfilePagePro
           </div>
 
           {excavationPermits.length === 0 ? (
-            <div style={styles.emptyPermits}>
-              <p style={styles.emptyPermitsText}>لا توجد تصاريح حفر لهذا العميل</p>
+            <div className="empty-state" style={styles.emptyState}>
+              <p className="empty-state-body">لا توجد تصاريح حفر لهذا العميل</p>
             </div>
           ) : (
             <div style={styles.permitsList}>
               {excavationPermits.map((permit) => (
-                <div key={permit.id} style={styles.permitCard}>
+                <div key={permit.id} className="card" style={styles.permitCard}>
                   <h3 style={styles.permitTitle}>رخصة حفر</h3>
                   <div style={styles.checkpointsGrid}>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>التقديم</span>
-                      <span style={getStatusStyle(permit.submission)}>
+                      <span className={getStatusClass(permit.submission || '')}>
                         {permit.submission || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>دفع الرسوم</span>
-                      <span style={getStatusStyle(permit.feePayment)}>
-                        {permit.feePayment || '—'}
+                      <span className={getStatusClass(permit.fee_payment || '')}>
+                        {permit.fee_payment || '—'}
                       </span>
                     </div>
                     <div style={styles.checkpoint}>
                       <span style={styles.checkpointLabel}>تقديم الإشراف</span>
-                      <span style={getStatusStyle(permit.supervisionSubmit)}>
-                        {permit.supervisionSubmit || '—'}
+                      <span className={getStatusClass(permit.supervision_submit || '')}>
+                        {permit.supervision_submit || '—'}
                       </span>
                     </div>
                   </div>
@@ -277,54 +281,23 @@ export function ClientProfilePage({ clientId, onNavigate }: ClientProfilePagePro
 const styles: Record<string, React.CSSProperties> = {
   container: {
     minHeight: '100vh',
-    backgroundColor: '#F8FAFC',
-  },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    padding: '16px 24px',
-    backgroundColor: '#FFFFFF',
-    borderBottom: '1px solid #E5E4E7',
-  },
-  backButton: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '36px',
-    height: '36px',
-    backgroundColor: '#F8FAFC',
-    border: '1px solid #E5E4E7',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    color: '#08060d',
-  },
-  title: {
-    fontSize: '20px',
-    fontWeight: 600,
-    color: '#08060d',
-    margin: 0,
+    backgroundColor: 'var(--bg)',
   },
   main: {
-    padding: '24px',
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '24px',
+    gap: 'var(--space-6)',
   },
   loadingContainer: {
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: '48px',
-  },
-  loadingText: {
-    fontSize: '14px',
-    color: '#6b6375',
+    padding: 'var(--space-12)',
   },
   section: {
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '12px',
+    gap: 'var(--space-3)',
   },
   sectionHeader: {
     display: 'flex',
@@ -332,107 +305,80 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
   },
   sectionTitle: {
-    fontSize: '16px',
+    fontSize: 'var(--text-base)',
     fontWeight: 600,
-    color: '#08060d',
+    color: 'var(--text-h)',
     margin: 0,
   },
   infoCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '12px',
-    padding: '16px',
-    border: '1px solid #E5E4E7',
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: 'var(--space-4)',
   },
   infoGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
-    gap: '16px',
+    gap: 'var(--space-4)',
   },
   infoItem: {
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '4px',
+    gap: 'var(--space-1)',
   },
   infoLabel: {
-    fontSize: '12px',
-    color: '#6b6375',
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text)',
     textAlign: 'right' as const,
   },
   infoValue: {
-    fontSize: '14px',
+    fontSize: 'var(--text-sm)',
     fontWeight: 500,
-    color: '#08060d',
+    color: 'var(--text-h)',
     textAlign: 'right' as const,
   },
   notesSection: {
-    marginTop: '12px',
-    paddingTop: '12px',
-    borderTop: '1px solid #E5E4E7',
+    paddingTop: 'var(--space-4)',
+    borderTop: '1px solid var(--border)',
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '4px',
+    gap: 'var(--space-1)',
   },
   notesText: {
-    fontSize: '14px',
-    color: '#08060d',
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text-h)',
     margin: 0,
     textAlign: 'right' as const,
   },
-  addPermitButton: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px',
-    padding: '8px 12px',
-    fontSize: '12px',
-    fontWeight: 600,
-    color: '#2563EB',
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #2563EB',
-    borderRadius: '6px',
-    cursor: 'pointer',
-  },
-  emptyPermits: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '12px',
-    padding: '24px',
-    border: '1px solid #E5E4E7',
-    textAlign: 'center' as const,
-  },
-  emptyPermitsText: {
-    fontSize: '14px',
-    color: '#6b6375',
-    margin: 0,
+  emptyState: {
+    padding: 'var(--space-8)',
   },
   permitsList: {
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '12px',
+    gap: 'var(--space-3)',
   },
   permitCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '12px',
-    padding: '16px',
-    border: '1px solid #E5E4E7',
+    padding: 'var(--space-4)',
   },
   permitTitle: {
-    fontSize: '14px',
+    fontSize: 'var(--text-sm)',
     fontWeight: 600,
-    color: '#08060d',
-    margin: '0 0 12px 0',
+    color: 'var(--text-h)',
+    margin: '0 0 var(--space-3) 0',
   },
   checkpointsGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
-    gap: '8px',
+    gap: 'var(--space-3)',
   },
   checkpoint: {
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '4px',
+    gap: 'var(--space-1)',
   },
   checkpointLabel: {
-    fontSize: '11px',
-    color: '#6b6375',
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text)',
     textAlign: 'right' as const,
   },
 };

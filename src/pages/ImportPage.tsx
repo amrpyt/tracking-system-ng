@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { clientDb } from '../lib/clientDb';
-import { parseCSV, detectHeaders, mapColumns, getAvailableFields, batchImport } from '../lib/csvParser';
+import { parseCSV, detectHeaders, batchImport } from '../lib/csvParser';
 import { ColumnMapper } from '../components/import/ColumnMapper';
 import { ImportProgress } from '../components/import/ImportProgress';
+import { Upload, CheckCircle2 } from 'lucide-react';
 
 type Step = 'upload' | 'mapping' | 'preview' | 'importing' | 'complete';
 
@@ -24,11 +24,8 @@ export function ImportPage() {
     try {
       const { headers, rows } = await parseCSV(file);
       setParsedData({ headers, rows });
-
-      // Auto-detect headers
       const detected = detectHeaders(headers);
       setHeaderMap(detected);
-
       setStep('mapping');
     } catch (error) {
       alert(`Failed to parse CSV: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -51,12 +48,10 @@ export function ImportPage() {
     setStep('importing');
     setImportProgress({ current: 0, total: parsedData.rows.length, errors: [] });
 
-    // Process import
     const progressIterator = batchImport(
       parsedData.rows,
       parsedData.headers,
       headerMap,
-      clientDb,
       100
     );
 
@@ -78,6 +73,15 @@ export function ImportPage() {
     setImportProgress({ current: 0, total: 0, errors: [] });
   };
 
+  const steps: Step[] = ['upload', 'mapping', 'preview', 'importing', 'complete'];
+  const stepLabels = {
+    upload: 'رفع الملف',
+    mapping: 'تعيين الأعمدة',
+    preview: 'مراجعة',
+    importing: 'الاستيراد',
+    complete: 'اكتمل',
+  };
+
   return (
     <div style={styles.page}>
       <header style={styles.header}>
@@ -87,26 +91,18 @@ export function ImportPage() {
 
       <div style={styles.content}>
         {/* Step indicator */}
-        <div style={styles.steps}>
-          {(['upload', 'mapping', 'preview', 'importing', 'complete'] as Step[]).map((s, i) => (
+        <div className="card" style={styles.steps}>
+          {steps.map((s, i) => (
             <div
               key={s}
               style={{
                 ...styles.stepItem,
                 ...(step === s ? styles.stepActive : {}),
-                ...(['upload', 'mapping', 'preview', 'importing', 'complete'].indexOf(step) > i
-                  ? styles.stepDone
-                  : {}),
+                ...(steps.indexOf(step) > i ? styles.stepDone : {}),
               }}
             >
-              <span style={styles.stepNumber}>{i + 1}</span>
-              <span style={styles.stepLabel}>
-                {s === 'upload' && 'رفع الملف'}
-                {s === 'mapping' && 'تعيين الأعمدة'}
-                {s === 'preview' && 'مراجعة'}
-                {s === 'importing' && 'الاستيراد'}
-                {s === 'complete' && 'اكتمل'}
-              </span>
+              <div style={styles.stepNumber}>{i + 1}</div>
+              <span style={styles.stepLabel}>{stepLabels[s]}</span>
             </div>
           ))}
         </div>
@@ -123,7 +119,7 @@ export function ImportPage() {
                 id="csv-file-input"
               />
               <label htmlFor="csv-file-input" style={styles.uploadLabel}>
-                <span style={styles.uploadIcon}>📁</span>
+                <Upload size={48} style={styles.uploadIcon} />
                 <span style={styles.uploadText}>اختر ملف CSV</span>
                 <span style={styles.uploadHint}>أو اسحب الملف هنا</span>
               </label>
@@ -139,12 +135,12 @@ export function ImportPage() {
               onMappingChange={handleMappingChange}
             />
             <div style={styles.actions}>
-              <button onClick={handleReset} style={styles.cancelButton}>
+              <button className="btn btn-outline" onClick={handleReset}>
                 إلغاء
               </button>
               <button
+                className="btn btn-secondary"
                 onClick={() => setStep('preview')}
-                style={styles.primaryButton}
                 disabled={headerMap.size === 0}
               >
                 التالي: مراجعة
@@ -174,11 +170,11 @@ export function ImportPage() {
                 </thead>
                 <tbody>
                   {parsedData.rows.slice(0, 5).map((row, rowIndex) => (
-                    <tr key={rowIndex} style={styles.tr}>
+                    <tr key={rowIndex}>
                       <td style={styles.td}>{rowIndex + 1}</td>
-                      {Array.from(headerMap.entries()).map(([csvHeader], colIndex) => (
-                        <td key={colIndex} style={styles.td}>
-                          {row[colIndex] || '-'}
+                      {Array.from(headerMap.entries()).map(([csvHeader]) => (
+                        <td key={csvHeader} style={styles.td}>
+                          {row[parsedData.headers.indexOf(csvHeader)] || '-'}
                         </td>
                       ))}
                     </tr>
@@ -194,10 +190,10 @@ export function ImportPage() {
             )}
 
             <div style={styles.actions}>
-              <button onClick={() => setStep('mapping')} style={styles.cancelButton}>
+              <button className="btn btn-outline" onClick={() => setStep('mapping')}>
                 السابق
               </button>
-              <button onClick={handleStartImport} style={styles.primaryButton}>
+              <button className="btn btn-primary" onClick={handleStartImport}>
                 بدء الاستيراد
               </button>
             </div>
@@ -216,19 +212,20 @@ export function ImportPage() {
 
         {step === 'complete' && (
           <div style={styles.completeSection}>
-            <div style={styles.successIcon}>✓</div>
+            <div style={styles.successIcon}>
+              <CheckCircle2 size={40} color="var(--success)" />
+            </div>
             <h2 style={styles.completeTitle}>تم الاستيراد بنجاح!</h2>
             <p style={styles.completeInfo}>
               تم استيراد {importProgress.total.toLocaleString()} سجل
               {importProgress.errors.length > 0 && (
                 <span style={styles.errorInfo}>
-                  {' '}
-                  ({importProgress.errors.length} أخطاء)
+                  {' '}({importProgress.errors.length} أخطاء)
                 </span>
               )}
             </p>
             <div style={styles.completeActions}>
-              <button onClick={handleReset} style={styles.secondaryButton}>
+              <button className="btn btn-secondary" onClick={handleReset}>
                 استيراد ملف آخر
               </button>
             </div>
@@ -242,74 +239,76 @@ export function ImportPage() {
 const styles: Record<string, React.CSSProperties> = {
   page: {
     minHeight: '100vh',
-    backgroundColor: '#f8f9fa',
+    backgroundColor: 'var(--bg)',
   },
   header: {
-    backgroundColor: '#4f46e5',
+    backgroundColor: 'var(--accent)',
     color: '#fff',
-    padding: '24px',
-    textAlign: 'center',
+    padding: 'var(--space-6)',
+    textAlign: 'center' as const,
   },
   title: {
-    fontSize: '28px',
-    fontWeight: '700',
-    marginBottom: '8px',
+    fontSize: 'var(--text-2xl)',
+    fontWeight: 700,
+    marginBottom: 'var(--space-2)',
+    color: '#fff',
   },
   subtitle: {
-    fontSize: '16px',
+    fontSize: 'var(--text-base)',
     opacity: 0.9,
+    color: '#fff',
   },
   content: {
     maxWidth: '900px',
     margin: '0 auto',
-    padding: '24px',
+    padding: 'var(--space-6)',
   },
   steps: {
     display: 'flex',
     justifyContent: 'space-between',
-    marginBottom: '32px',
-    padding: '16px',
-    backgroundColor: '#fff',
-    borderRadius: '12px',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+    marginBottom: 'var(--space-8)',
+    padding: 'var(--space-4)',
+    borderRadius: 'var(--radius-lg)',
   },
   stepItem: {
     display: 'flex',
     alignItems: 'center',
-    gap: '8px',
-    color: '#6b6375',
+    gap: 'var(--space-2)',
+    color: 'var(--text)',
+    flex: 1,
+    justifyContent: 'center',
   },
   stepActive: {
-    color: '#4f46e5',
-    fontWeight: '600',
+    color: 'var(--accent)',
+    fontWeight: 600,
   },
   stepDone: {
-    color: '#16a34a',
+    color: 'var(--success)',
   },
   stepNumber: {
     width: '28px',
     height: '28px',
     borderRadius: '50%',
-    backgroundColor: '#e5e5e5',
+    backgroundColor: 'var(--border)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    fontWeight: '600',
-    fontSize: '14px',
+    fontWeight: 600,
+    fontSize: 'var(--text-sm)',
   },
   stepLabel: {
-    fontSize: '14px',
+    fontSize: 'var(--text-sm)',
   },
   uploadSection: {
     display: 'flex',
     justifyContent: 'center',
-    padding: '40px',
+    padding: 'var(--space-10)',
   },
   uploadBox: {
-    position: 'relative',
+    position: 'relative' as const,
   },
   fileInput: {
-    position: 'absolute',
+    position: 'absolute' as const,
     width: '100%',
     height: '100%',
     opacity: 0,
@@ -320,161 +319,134 @@ const styles: Record<string, React.CSSProperties> = {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: '60px 80px',
-    border: '2px dashed #e5e5e5',
-    borderRadius: '12px',
+    padding: 'var(--space-16) var(--space-10)',
+    border: '2px dashed var(--border)',
+    borderRadius: 'var(--radius-lg)',
     cursor: 'pointer',
-    backgroundColor: '#fff',
-    transition: 'border-color 0.2s',
+    backgroundColor: 'var(--bg)',
+    transition: 'border-color var(--transition-base)',
   },
   uploadIcon: {
-    fontSize: '48px',
-    marginBottom: '16px',
+    marginBottom: 'var(--space-4)',
+    color: 'var(--accent)',
+    opacity: 0.6,
   },
   uploadText: {
-    fontSize: '18px',
-    fontWeight: '600',
-    color: '#1a1a2e',
-    marginBottom: '8px',
+    fontSize: 'var(--text-lg)',
+    fontWeight: 600,
+    color: 'var(--text-h)',
+    marginBottom: 'var(--space-2)',
   },
   uploadHint: {
-    fontSize: '14px',
-    color: '#6b6375',
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text)',
   },
   mappingSection: {
-    backgroundColor: '#fff',
-    borderRadius: '12px',
-    padding: '24px',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+    backgroundColor: 'var(--bg)',
+    borderRadius: 'var(--radius-lg)',
+    padding: 'var(--space-6)',
+    boxShadow: 'var(--shadow-sm)',
+    border: '1px solid var(--border)',
   },
   actions: {
     display: 'flex',
     justifyContent: 'flex-end',
-    gap: '12px',
-    marginTop: '24px',
-    paddingTop: '16px',
-    borderTop: '1px solid #e5e5e5',
-  },
-  cancelButton: {
-    padding: '12px 24px',
-    borderRadius: '8px',
-    border: '1px solid #e5e5e5',
-    backgroundColor: '#fff',
-    fontSize: '14px',
-    fontWeight: '500',
-    color: '#6b6375',
-    cursor: 'pointer',
-  },
-  primaryButton: {
-    padding: '12px 24px',
-    borderRadius: '8px',
-    border: 'none',
-    backgroundColor: '#4f46e5',
-    fontSize: '14px',
-    fontWeight: '500',
-    color: '#fff',
-    cursor: 'pointer',
+    gap: 'var(--space-3)',
+    marginTop: 'var(--space-6)',
+    paddingTop: 'var(--space-4)',
+    borderTop: '1px solid var(--border)',
   },
   previewSection: {
-    backgroundColor: '#fff',
-    borderRadius: '12px',
-    padding: '24px',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+    backgroundColor: 'var(--bg)',
+    borderRadius: 'var(--radius-lg)',
+    padding: 'var(--space-6)',
+    boxShadow: 'var(--shadow-sm)',
+    border: '1px solid var(--border)',
   },
   sectionTitle: {
-    fontSize: '18px',
-    fontWeight: '600',
-    color: '#1a1a2e',
-    marginBottom: '8px',
+    fontSize: 'var(--text-lg)',
+    fontWeight: 600,
+    color: 'var(--text-h)',
+    marginBottom: 'var(--space-2)',
   },
   sectionInfo: {
-    fontSize: '14px',
-    color: '#6b6375',
-    marginBottom: '16px',
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text)',
+    marginBottom: 'var(--space-4)',
   },
   previewTable: {
-    overflowX: 'auto',
-    marginBottom: '16px',
+    overflowX: 'auto' as const,
+    marginBottom: 'var(--space-4)',
   },
   table: {
     width: '100%',
     borderCollapse: 'collapse',
-    fontSize: '14px',
+    fontSize: 'var(--text-sm)',
   },
   th: {
-    padding: '12px',
-    textAlign: 'right',
-    backgroundColor: '#f8f9fa',
-    borderBottom: '1px solid #e5e5e5',
-    fontWeight: '600',
-    color: '#1a1a2e',
-    whiteSpace: 'nowrap',
-  },
-  tr: {
-    borderBottom: '1px solid #e5e5e5',
+    padding: 'var(--space-3)',
+    textAlign: 'right' as const,
+    backgroundColor: 'rgba(0,0,0,0.02)',
+    borderBottom: '1px solid var(--border)',
+    fontWeight: 600,
+    color: 'var(--text-h)',
+    whiteSpace: 'nowrap' as const,
   },
   td: {
-    padding: '12px',
-    color: '#1a1a2e',
+    padding: 'var(--space-3)',
+    color: 'var(--text-h)',
+    borderBottom: '1px solid var(--border)',
   },
   moreRows: {
-    fontSize: '14px',
-    color: '#6b6375',
-    textAlign: 'center',
-    marginTop: '8px',
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text)',
+    textAlign: 'center' as const,
+    marginTop: 'var(--space-2)',
   },
   importingSection: {
-    backgroundColor: '#fff',
-    borderRadius: '12px',
-    padding: '24px',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+    backgroundColor: 'var(--bg)',
+    borderRadius: 'var(--radius-lg)',
+    padding: 'var(--space-6)',
+    boxShadow: 'var(--shadow-sm)',
+    border: '1px solid var(--border)',
   },
   completeSection: {
-    backgroundColor: '#fff',
-    borderRadius: '12px',
-    padding: '48px',
-    textAlign: 'center',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+    backgroundColor: 'var(--bg)',
+    borderRadius: 'var(--radius-lg)',
+    padding: 'var(--space-12)',
+    textAlign: 'center' as const,
+    boxShadow: 'var(--shadow-sm)',
+    border: '1px solid var(--border)',
   },
   successIcon: {
     width: '80px',
     height: '80px',
     borderRadius: '50%',
-    backgroundColor: '#dcfce7',
-    color: '#166534',
-    fontSize: '40px',
+    backgroundColor: 'var(--success-bg)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    margin: '0 auto 24px',
+    margin: '0 auto var(--space-6)',
   },
   completeTitle: {
-    fontSize: '24px',
-    fontWeight: '700',
-    color: '#1a1a2e',
-    marginBottom: '8px',
+    fontSize: 'var(--text-2xl)',
+    fontWeight: 700,
+    color: 'var(--text-h)',
+    marginBottom: 'var(--space-2)',
   },
   completeInfo: {
-    fontSize: '16px',
-    color: '#6b6375',
-    marginBottom: '24px',
+    fontSize: 'var(--text-base)',
+    color: 'var(--text)',
+    marginBottom: 'var(--space-6)',
   },
   errorInfo: {
-    color: '#dc2626',
+    color: 'var(--error)',
   },
   completeActions: {
     display: 'flex',
     justifyContent: 'center',
-    gap: '12px',
-  },
-  secondaryButton: {
-    padding: '12px 24px',
-    borderRadius: '8px',
-    border: '1px solid #e5e5e5',
-    backgroundColor: '#fff',
-    fontSize: '14px',
-    fontWeight: '500',
-    color: '#1a1a2e',
-    cursor: 'pointer',
+    gap: 'var(--space-3)',
   },
 };
+
+export default ImportPage;
