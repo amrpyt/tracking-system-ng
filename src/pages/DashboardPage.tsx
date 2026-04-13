@@ -60,6 +60,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const [sortColumn, setSortColumn] = useState<SortColumn>('clientName');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [searchQuery, setSearchQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'device' | 'excavation'>('all');
+  const [areaFilter, setAreaFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'in_progress'>('all');
 
   useEffect(() => {
     const fetchData = async () => {
@@ -82,6 +85,12 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     const map = new Map<string, ClientRecord>();
     clients.forEach((c) => map.set(c.id, c));
     return map;
+  }, [clients]);
+
+  const distinctAreas = useMemo(() => {
+    const areas = new Set<string>();
+    clients.forEach((c) => { if (c.area) areas.add(c.area); });
+    return Array.from(areas).sort((a, b) => a.localeCompare(b, 'ar'));
   }, [clients]);
 
   const unifiedPermits = useMemo<UnifiedPermit[]>(() => {
@@ -126,6 +135,19 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           p.plotNumber.toLowerCase().includes(q)
       );
     }
+    if (typeFilter !== 'all') {
+      filtered = filtered.filter((p) => p.type === typeFilter);
+    }
+    if (areaFilter !== 'all') {
+      filtered = filtered.filter((p) => p.area === areaFilter);
+    }
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter((p) =>
+        statusFilter === 'completed'
+          ? p.status === 'مكتمل'
+          : p.status === 'قيد العمل'
+      );
+    }
     const sorted = [...filtered];
     sorted.sort((a, b) => {
       let cmp = 0;
@@ -149,7 +171,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
       return sortDirection === 'asc' ? cmp : -cmp;
     });
     return sorted;
-  }, [unifiedPermits, searchQuery, sortColumn, sortDirection]);
+  }, [unifiedPermits, searchQuery, typeFilter, areaFilter, statusFilter, sortColumn, sortDirection]);
 
   const handleSort = (column: SortColumn) => {
     if (sortColumn === column) {
@@ -172,6 +194,23 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const deviceCount = devicePermits.length;
   const excavationCount = excavationPermits.length;
   const totalCount = deviceCount + excavationCount;
+
+  const deviceFilteredCount = useMemo(
+    () => unifiedPermits.filter((p) => p.type === 'device').length,
+    [unifiedPermits]
+  );
+  const excavationFilteredCount = useMemo(
+    () => unifiedPermits.filter((p) => p.type === 'excavation').length,
+    [unifiedPermits]
+  );
+  const completedCount = useMemo(
+    () => unifiedPermits.filter((p) => p.status === 'مكتمل').length,
+    [unifiedPermits]
+  );
+  const inProgressCount = useMemo(
+    () => unifiedPermits.filter((p) => p.status === 'قيد العمل').length,
+    [unifiedPermits]
+  );
 
   const SortIcon = ({ column }: { column: SortColumn }) => {
     if (sortColumn !== column) return null;
@@ -227,6 +266,59 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                   <X size={16} />
                 </button>
               )}
+            </div>
+            <div style={styles.filterRow}>
+              <div style={styles.filterGroup}>
+                <button
+                  className={`btn btn-sm ${typeFilter === 'all' ? 'btn-secondary' : 'btn-outline'}`}
+                  onClick={() => setTypeFilter('all')}
+                >
+                  الكل ({totalCount})
+                </button>
+                <button
+                  className={`btn btn-sm ${typeFilter === 'device' ? 'btn-secondary' : 'btn-outline'}`}
+                  onClick={() => setTypeFilter('device')}
+                >
+                  جهاز ({deviceFilteredCount})
+                </button>
+                <button
+                  className={`btn btn-sm ${typeFilter === 'excavation' ? 'btn-secondary' : 'btn-outline'}`}
+                  onClick={() => setTypeFilter('excavation')}
+                >
+                  حفر ({excavationFilteredCount})
+                </button>
+              </div>
+              <select
+                className="select"
+                style={styles.areaSelect}
+                value={areaFilter}
+                onChange={(e) => setAreaFilter(e.target.value)}
+              >
+                <option value="all">كل المناطق</option>
+                {distinctAreas.map((area) => (
+                  <option key={area} value={area}>{area}</option>
+                ))}
+              </select>
+              <div style={styles.filterGroup}>
+                <button
+                  className={`btn btn-sm ${statusFilter === 'all' ? 'btn-secondary' : 'btn-outline'}`}
+                  onClick={() => setStatusFilter('all')}
+                >
+                  الكل ({totalCount})
+                </button>
+                <button
+                  className={`btn btn-sm ${statusFilter === 'completed' ? 'btn-secondary' : 'btn-outline'}`}
+                  onClick={() => setStatusFilter('completed')}
+                >
+                  مكتمل ({completedCount})
+                </button>
+                <button
+                  className={`btn btn-sm ${statusFilter === 'in_progress' ? 'btn-secondary' : 'btn-outline'}`}
+                  onClick={() => setStatusFilter('in_progress')}
+                >
+                  قيد العمل ({inProgressCount})
+                </button>
+              </div>
             </div>
             <table style={styles.table}>
               <thead>
@@ -352,6 +444,20 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: '4px',
+  },
+  filterRow: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 'var(--space-3)',
+    alignItems: 'center',
+    marginBottom: 'var(--space-4)',
+  },
+  filterGroup: {
+    display: 'flex',
+    gap: 'var(--space-2)',
+  },
+  areaSelect: {
+    maxWidth: '200px',
   },
   loadingContainer: {
     display: 'flex',
