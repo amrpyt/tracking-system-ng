@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
-import { FileText, ArrowUp, ArrowDown } from 'lucide-react';
+import { FileText, ArrowUp, ArrowDown, Search, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/useAuth';
 import type { DevicePermitRecord, ExcavationPermitRecord, ClientRecord } from '../lib/types';
@@ -59,6 +59,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [sortColumn, setSortColumn] = useState<SortColumn>('clientName');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     const fetchData = async () => {
@@ -115,8 +116,17 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     return [...deviceItems, ...excavationItems];
   }, [devicePermits, excavationPermits, clientMap]);
 
-  const sortedPermits = useMemo(() => {
-    const sorted = [...unifiedPermits];
+  const filteredPermits = useMemo(() => {
+    let filtered = unifiedPermits;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (p) =>
+          p.clientName.toLowerCase().includes(q) ||
+          p.plotNumber.toLowerCase().includes(q)
+      );
+    }
+    const sorted = [...filtered];
     sorted.sort((a, b) => {
       let cmp = 0;
       switch (sortColumn) {
@@ -139,7 +149,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
       return sortDirection === 'asc' ? cmp : -cmp;
     });
     return sorted;
-  }, [unifiedPermits, sortColumn, sortDirection]);
+  }, [unifiedPermits, searchQuery, sortColumn, sortDirection]);
 
   const handleSort = (column: SortColumn) => {
     if (sortColumn === column) {
@@ -177,7 +187,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
       <header className="page-header">
         <h1 className="page-title">لوحة التحكم</h1>
         <span style={styles.subtitle}>
-          إجمالي التصاريح: {totalCount} (جهاز: {deviceCount}، حفر: {excavationCount})
+          {searchQuery
+            ? `النتائج: ${filteredPermits.length} من ${totalCount} تصريح`
+            : `إجمالي التصاريح: ${totalCount} (جهاز: ${deviceCount}، حفر: ${excavationCount})`}
         </span>
       </header>
 
@@ -186,16 +198,36 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           <div style={styles.loadingContainer}>
             <div className="spinner" />
           </div>
-        ) : sortedPermits.length === 0 ? (
+        ) : filteredPermits.length === 0 ? (
           <div className="empty-state">
             <FileText size={48} className="empty-state-icon" />
             <h2 className="empty-state-title">لا توجد تصاريح</h2>
             <p className="empty-state-body">
-              لم يتم إضافة أي تصاريح بعد.
+              {searchQuery ? 'لا توجد نتائج مطابقة للبحث.' : 'لم يتم إضافة أي تصاريح بعد.'}
             </p>
           </div>
         ) : (
           <div style={styles.tableWrapper}>
+            <div style={styles.searchContainer}>
+              <Search size={18} style={styles.searchIcon} />
+              <input
+                type="text"
+                className="input"
+                style={styles.searchInput}
+                placeholder="بحث بالاسم أو رقم القطعة..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              {searchQuery && (
+                <button
+                  style={styles.clearButton}
+                  onClick={() => setSearchQuery('')}
+                  aria-label="مسح البحث"
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </div>
             <table style={styles.table}>
               <thead>
                 <tr>
@@ -232,7 +264,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 </tr>
               </thead>
               <tbody>
-                {sortedPermits.map((permit, index) => (
+                {filteredPermits.map((permit, index) => (
                   <tr
                     key={`${permit.type}-${permit.id}`}
                     style={{
@@ -287,6 +319,39 @@ const styles: Record<string, React.CSSProperties> = {
   subtitle: {
     fontSize: 'var(--text-sm)',
     color: 'var(--text)',
+  },
+  searchContainer: {
+    position: 'relative',
+    maxWidth: '400px',
+    marginBottom: 'var(--space-4)',
+  },
+  searchIcon: {
+    position: 'absolute',
+    right: '12px',
+    top: '50%',
+    transform: 'translateY(-50%)',
+    color: 'var(--text-muted)',
+    pointerEvents: 'none',
+  },
+  searchInput: {
+    width: '100%',
+    paddingRight: '40px',
+    paddingLeft: '12px',
+  },
+  clearButton: {
+    position: 'absolute',
+    left: '8px',
+    top: '50%',
+    transform: 'translateY(-50%)',
+    background: 'none',
+    border: 'none',
+    cursor: 'pointer',
+    color: 'var(--text-muted)',
+    padding: '4px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: '4px',
   },
   loadingContainer: {
     display: 'flex',
