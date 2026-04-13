@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { FileText, ArrowUp, ArrowDown, Search, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { DevicePermitRecord, ExcavationPermitRecord, ClientRecord } from '../lib/types';
-import { Button, Input, Select, ListBox, Progress } from '@heroui/react';
+import { Button, Input, Select, ListBox } from '@heroui/react';
 
 interface DashboardPageProps {
   onNavigate?: (path: string) => void;
@@ -281,31 +281,28 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         <div style={styles.progressCard}>
           <span style={styles.progressCardTitle}>التأمين</span>
           <span style={styles.progressCardValue}>{insuranceProgress.complete}/{insuranceProgress.total} مكتمل ({insuranceProgress.percent}%)</span>
-          <Progress
+          <progress
             value={insuranceProgress.percent}
-            color={insuranceProgress.percent === 100 ? 'success' : 'warning'}
-            size="sm"
-            className="w-full"
+            max={100}
+            style={styles.progressBar}
           />
         </div>
         <div style={styles.progressCard}>
           <span style={styles.progressCardTitle}>الحفر</span>
           <span style={styles.progressCardValue}>{excavationProgress.complete}/{excavationProgress.total} مكتمل ({excavationProgress.percent}%)</span>
-          <Progress
+          <progress
             value={excavationProgress.percent}
-            color={excavationProgress.percent === 100 ? 'success' : 'warning'}
-            size="sm"
-            className="w-full"
+            max={100}
+            style={styles.progressBar}
           />
         </div>
         <div style={styles.progressCard}>
           <span style={styles.progressCardTitle}>الإشراف</span>
           <span style={styles.progressCardValue}>{supervisionProgress.complete}/{supervisionProgress.total} مكتمل ({supervisionProgress.percent}%)</span>
-          <Progress
+          <progress
             value={supervisionProgress.percent}
-            color={supervisionProgress.percent === 100 ? 'success' : 'warning'}
-            size="sm"
-            className="w-full"
+            max={100}
+            style={styles.progressBar}
           />
         </div>
       </div>
@@ -689,6 +686,11 @@ const styles: Record<string, React.CSSProperties> = {
   progressCardValue: {
     fontSize: 'var(--text-xs)',
     color: 'var(--text)',
+  },
+  progressBar: {
+    width: '100%',
+    height: '6px',
+    accentColor: 'var(--accent)',
   },
 };
 

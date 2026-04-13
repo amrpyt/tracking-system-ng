@@ -39,17 +39,33 @@ export function useAuth(): AuthState {
 
     const initializeAuth = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        // Bypass supabase.auth.getSession() which hangs in v2.103 due to CORS/POST issue
+        // Parse the localStorage token directly and decode JWT
+        const stored = localStorage.getItem('sb-qbjcjkxxcpiuujfvtohg-auth-token');
+        let sessionUser: { id: string; email?: string | null } | null = null;
+
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (parsed.access_token) {
+              const payload = parsed.access_token.split('.')[1];
+              const decoded = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+              sessionUser = { id: decoded.sub, email: decoded.email };
+            }
+          } catch (e) {
+            console.error('[useAuth] failed to parse token:', e);
+          }
+        }
 
         if (ignoreResult) return;
 
-        if (session?.user) {
-          const userRole = await fetchRole(session.user.id);
-          if (ignoreResult) return;
-
-          setUser({ id: session.user.id, email: session.user.email });
-          setRole(userRole);
+        if (sessionUser) {
+          setUser(sessionUser);
           setIsLoading(false);
+          // Fetch role async without blocking UI
+          fetchRole(sessionUser.id).then((userRole) => {
+            if (!ignoreResult) setRole(userRole);
+          });
         } else {
           setIsLoading(false);
         }
@@ -67,12 +83,11 @@ export function useAuth(): AuthState {
         if (ignoreResult) return;
 
         if (event === 'SIGNED_IN' && session?.user) {
-          const userRole = await fetchRole(session.user.id);
-          if (ignoreResult) return;
-
           setUser({ id: session.user.id, email: session.user.email });
-          setRole(userRole);
           setIsLoading(false);
+          fetchRole(session.user.id).then((userRole) => {
+            if (!ignoreResult) setRole(userRole);
+          });
         } else if (event === 'SIGNED_OUT') {
           setUser(null);
           setRole(null);

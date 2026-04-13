@@ -3,6 +3,7 @@
   display: grid;
   grid-template-columns: 1fr var(--sidebar-width);
   grid-template-areas: "content sidebar";
+  width: 100%;
   min-height: 100vh;
 }
 
