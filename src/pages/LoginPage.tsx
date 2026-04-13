@@ -85,15 +85,20 @@ export function LoginPage() {
 
   return (
     <div className="login-page" dir="rtl">
+      {/* Decorative elements */}
+      <div className="login-decoration login-decoration-1" />
+      <div className="login-decoration login-decoration-2" />
+      <div className="login-decoration login-decoration-3" />
       <div className="login-card">
         {/* Header */}
         <div className="login-header">
           <div className="login-logo">
-            <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-              <rect x="2" y="2" width="36" height="36" rx="8" stroke="#c8973e" strokeWidth="1.5"/>
-              <path d="M10 30V10L30 30" stroke="#c8973e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M30 10V30" stroke="#e8c076" strokeWidth="2.5" strokeLinecap="round"/>
-              <circle cx="10" cy="10" r="3" fill="#c8973e"/>
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="44" height="44" rx="12" fill="#fef3c7"/>
+              <rect x="2" y="2" width="44" height="44" rx="12" stroke="#d97706" strokeWidth="2"/>
+              <path d="M12 36V12L36 36" stroke="#d97706" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M36 12V36" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round"/>
+              <circle cx="12" cy="12" r="4" fill="#d97706"/>
             </svg>
           </div>
           <h1 className="login-title">نظام التتبع</h1>
