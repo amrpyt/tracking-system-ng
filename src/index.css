@@ -513,15 +513,11 @@ code {
 
 /* ── Sidebar ─────────────────────────────────── */
 .sidebar {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  /* Grid child: placed via grid-area in App.css */
   width: var(--sidebar-width);
   background-color: #2e2b27;
   display: flex;
   flex-direction: column;
-  z-index: 100;
   overflow: hidden;
   transition: width var(--transition-base);
 }
@@ -848,9 +844,6 @@ code {
   .filter-row select.area-select {
     max-width: 100%;
   }
-  .main-content {
-    margin-inline-start: 0;
-  }
 }
 
 /* 1024px desktop breakpoint — sidebar collapse */
@@ -878,9 +871,6 @@ code {
   }
   .sidebar-user {
     justify-content: center;
-  }
-  .main-content {
-    margin-inline-start: 72px;
   }
 }
 

@@ -1,26 +1,38 @@
 /* App-level layout styles */
 .app-layout {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr var(--sidebar-width);
+  grid-template-areas: "content sidebar";
   min-height: 100vh;
 }
 
+/* RTL: items render right-to-left, so sidebar appears rightmost */
 .main-content {
-  flex: 1;
-  margin-inline-start: var(--sidebar-width);
+  grid-area: content;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background-color: var(--bg);
+  min-width: 0;
 }
 
-@media (max-width: 768px) {
-  .main-content {
-    margin-inline-end: 0;
-  }
+/* Sidebar grid placement */
+.sidebar {
+  grid-area: sidebar;
 }
 
 @media (max-width: 1024px) {
-  .main-content {
-    margin-inline-end: 72px;
+  .app-layout {
+    grid-template-columns: 1fr 72px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas: "content";
+  }
+  .sidebar {
+    display: none;
   }
 }
