@@ -352,15 +352,15 @@ code {
 .card-interactive {
   cursor: pointer;
   transition: all var(--transition-base);
-  border-right: 3px solid transparent;
+  border-left: 3px solid transparent;
 }
 .card-interactive:hover {
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
-  border-right-color: var(--amber);
+  border-left-color: var(--amber);
 }
 .card-section {
-  border-right: 4px solid var(--amber);
+  border-left: 4px solid var(--amber);
 }
 
 /* ── Badge Classes ─────────────────────────── */
@@ -592,7 +592,7 @@ code {
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: all var(--transition-base);
-  text-align: right;
+  text-align: left;
   width: 100%;
   font-family: var(--sans);
 }
@@ -609,7 +609,7 @@ code {
 
 .sidebar-nav-indicator {
   position: absolute;
-  right: 0;
+  left: 0;
   top: 50%;
   transform: translateY(-50%);
   width: 3px;

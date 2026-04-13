@@ -101,10 +101,10 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         .card-icon-warning { background-color: var(--warning-bg); color: var(--warning); }
 
         .dashboard-action-card {
-          border-right: 3px solid transparent;
+          border-left: 3px solid transparent;
         }
         .dashboard-action-card:hover {
-          border-right-color: var(--amber);
+          border-left-color: var(--amber);
         }
       `}</style>
     </div>
