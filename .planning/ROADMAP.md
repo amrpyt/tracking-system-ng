@@ -6,9 +6,9 @@
 
 ## Phases
 
-- [ ] **Phase 1: Foundation** — Auth, schema, clients, permits, CSV import
-- [ ] **Phase 2: Status Updates** — Permit status checkpoints and attachments
-- [ ] **Phase 2.1: Supabase Migration** — Replace InstantDB with Supabase backend (INSERTED)
+- [x] **Phase 1: Foundation** — Auth, schema, clients, permits, CSV import
+- [x] **Phase 2: Status Updates** — Permit status checkpoints and attachments
+- [x] **Phase 2.1: Supabase Migration** — Replace InstantDB with Supabase backend (INSERTED)
 - [ ] **Phase 3: Dashboard** — Manager read-only view with search/filter
 - [ ] **Phase 4: Refinements** — Account statements and progress indicators
 
@@ -114,9 +114,9 @@ Plans:
 **Plans:** 3 plans
 
 Plans:
-- [ ] 02.1-01-PLAN.md — Wave 1: Package swap, Supabase client, SQL migrations, useAuth rewrite, types snake_case, App.tsx
-- [ ] 02.1-02-PLAN.md — Wave 2: Migrate all pages/components (LoginPage, Sidebar, ClientForm, ActivityLog, PermitAttachments, 7 query pages)
-- [ ] 02.1-03-PLAN.md — Wave 3: Delete InstantDB files, update csvParser, BLOCKING schema push checkpoint, final verification
+- [x] 03-01-PLAN.md — Sortable permit table for managers (client name, type, area, status, date)
+- [x] 03-02-PLAN.md — Search by client name and plot number
+- [x] 03-03-PLAN.md — Filter by type, area, and status (stacked with search)
 
 ---
 
@@ -145,7 +145,8 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/3 | Not started | - |
-| 2. Status Updates | 0/1 | Not started | - |
-| 3. Dashboard | 0/2 | Not started | - |
+| 1. Foundation | 3/3 | ✅ Complete | 2026-04-13 |
+| 2. Status Updates | 1/1 | ✅ Complete | 2026-04-13 |
+| 2.1 Supabase Migration | 3/3 | ✅ Complete | 2026-04-13 |
+| 3. Dashboard | 3/3 | ✅ Complete | 2026-04-13 |
 | 4. Refinements | 0/1 | Not started | - |
