@@ -120,6 +120,25 @@ Plans:
 
 ---
 
+### Phase 03.2: Mobile responsiveness and HeroUI component migration (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 3
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 03.2 to break down)
+
+### Phase 03.1: refine the UI using frontend skill (INSERTED)
+**Goal:** Improve UI/UX of DashboardPage with skeleton loaders, pagination, responsive design, and visual polish using existing CSS tokens.
+**Requirements:** TBD
+**Depends on:** Phase 3 (Dashboard)
+**Plans:** 1 plan
+
+Plans:
+- [x] 03.1-01-PLAN.md — Skeleton loaders, pagination (25/page), responsive design (mobile hide date), visual polish (hover/focus)
+
 ### Phase 4: Refinements
 
 **Goal:** Users can view client account statements and see category-level progress indicators.
@@ -149,4 +168,5 @@ Plans:
 | 2. Status Updates | 1/1 | ✅ Complete | 2026-04-13 |
 | 2.1 Supabase Migration | 3/3 | ✅ Complete | 2026-04-13 |
 | 3. Dashboard | 3/3 | ✅ Complete | 2026-04-13 |
+| 3.1 UI Refinement | 1/1 | ✅ Complete | 2026-04-13 |
 | 4. Refinements | 0/1 | Not started | - |

@@ -48,6 +48,7 @@ const styles: Record<string, React.CSSProperties> = {
     justifyContent: 'space-between',
     padding: 'var(--space-4) var(--space-5)',
     textAlign: 'right',
+    borderRight: '3px solid transparent',
   },
   content: {
     display: 'flex',

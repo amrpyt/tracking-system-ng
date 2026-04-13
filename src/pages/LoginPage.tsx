@@ -27,7 +27,6 @@ export function LoginPage() {
 
         if (signUpError) throw signUpError;
 
-        // Auto-create profile for new user
         if (data.user) {
           await supabase.from('profiles').upsert({
             id: data.user.id,
@@ -49,7 +48,6 @@ export function LoginPage() {
 
         if (!data.user) throw new Error('No user returned');
 
-        // Ensure profile exists with role (fallback for existing users)
         const { data: profile } = await supabase
           .from('profiles')
           .select('role')
@@ -64,7 +62,6 @@ export function LoginPage() {
           });
         }
 
-        // Clear ALL stale Supabase cookies before redirect — cookie supersedes localStorage session
         document.cookie = 'supabase.auth.token=; Max-Age=0; path=/; domain=localhost';
         document.cookie = 'supabase.auth.token=; Max-Age=0; path=/';
         window.location.replace('/');
@@ -87,72 +84,78 @@ export function LoginPage() {
   };
 
   return (
-    <div style={styles.container} dir="rtl">
-      <div style={styles.card}>
-        <div style={styles.header}>
-          <h1 style={styles.appName}>نظام تتبع مكتب هندسي</h1>
-          <p style={styles.tagline}>إدارة تصاريح الحفر والأجهزة</p>
+    <div className="login-page" dir="rtl">
+      <div className="login-card">
+        {/* Header */}
+        <div className="login-header">
+          <div className="login-logo">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <rect x="2" y="2" width="36" height="36" rx="8" stroke="#c8973e" strokeWidth="1.5"/>
+              <path d="M10 30V10L30 30" stroke="#c8973e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M30 10V30" stroke="#e8c076" strokeWidth="2.5" strokeLinecap="round"/>
+              <circle cx="10" cy="10" r="3" fill="#c8973e"/>
+            </svg>
+          </div>
+          <h1 className="login-title">نظام التتبع</h1>
+          <p className="login-subtitle">مكتب هندسي — إدارة تصاريح الحفر والأجهزة</p>
         </div>
 
-        <div style={styles.tabs}>
+        {/* Tabs */}
+        <div className="login-tabs">
           <button
             type="button"
-            style={{
-              ...styles.tab,
-              ...(mode === 'login' ? styles.tabActive : {}),
-            }}
+            className={`login-tab ${mode === 'login' ? 'login-tab--active' : ''}`}
             onClick={() => { setMode('login'); setError(null); setSuccessMessage(null); }}
           >
             تسجيل الدخول
           </button>
           <button
             type="button"
-            style={{
-              ...styles.tab,
-              ...(mode === 'signup' ? styles.tabActive : {}),
-            }}
+            className={`login-tab ${mode === 'signup' ? 'login-tab--active' : ''}`}
             onClick={() => { setMode('signup'); setError(null); setSuccessMessage(null); }}
           >
             إنشاء حساب
           </button>
         </div>
 
-        <div style={styles.formContainer}>
-          <form onSubmit={handleSubmit} style={styles.form}>
-            <h2 style={styles.stepTitle}>
+        {/* Form */}
+        <div className="login-body">
+          <form onSubmit={handleSubmit} className="login-form">
+            <h2 className="login-form-title">
               {mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}
             </h2>
-            <p style={styles.stepDesc}>
+            <p className="login-form-desc">
               {mode === 'login'
                 ? 'أدخل بريدك الإلكتروني وكلمة المرور'
                 : 'أنشئ حسابًا جديدًا للمتابعة'}
             </p>
 
             {error && (
-              <div style={styles.errorBanner} role="alert">
+              <div className="alert alert-error" role="alert">
                 {error}
               </div>
             )}
 
             {successMessage && (
-              <div style={styles.successBanner} role="status">
+              <div className="alert alert-success" role="status">
                 {successMessage}
               </div>
             )}
 
-            <div style={styles.field}>
-              <label htmlFor="email" style={styles.label}>
+            <div className="login-field">
+              <label htmlFor="email" className="login-label">
                 البريد الإلكتروني
               </label>
-              <div style={styles.inputWrapper}>
-                <User size={16} style={styles.inputIcon} />
+              <div className="login-input-wrapper">
+                <User size={16} className="login-input-icon" />
                 <input
                   id="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  style={styles.input}
+                  className="input"
+                  style={{ paddingRight: '36px' }}
                   placeholder="example@domain.com"
                   autoComplete="email"
                   autoFocus
@@ -160,12 +163,12 @@ export function LoginPage() {
               </div>
             </div>
 
-            <div style={styles.field}>
-              <label htmlFor="password" style={styles.label}>
+            <div className="login-field">
+              <label htmlFor="password" className="login-label">
                 كلمة المرور
               </label>
-              <div style={styles.inputWrapper}>
-                <Lock size={16} style={styles.inputIcon} />
+              <div className="login-input-wrapper">
+                <Lock size={16} className="login-input-icon" />
                 <input
                   id="password"
                   type="password"
@@ -173,14 +176,15 @@ export function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  style={styles.input}
+                  className="input"
+                  style={{ paddingRight: '36px' }}
                   placeholder={mode === 'signup' ? '6 أحرف على الأقل' : '••••••••'}
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 />
               </div>
             </div>
 
-            <button type="submit" style={styles.submitButton} disabled={isLoading}>
+            <button type="submit" className="btn btn-primary btn-lg login-submit" disabled={isLoading}>
               {isLoading
                 ? 'جارٍ التحميل...'
                 : mode === 'login'
@@ -190,155 +194,144 @@ export function LoginPage() {
           </form>
         </div>
       </div>
+
+      <style>{`
+        .login-page {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background-color: var(--bg);
+          padding: var(--space-6);
+        }
+
+        .login-card {
+          width: 100%;
+          max-width: 440px;
+          background-color: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: var(--radius-xl);
+          box-shadow: var(--shadow-xl);
+          overflow: hidden;
+        }
+
+        .login-header {
+          padding: var(--space-8) var(--space-6) var(--space-6);
+          text-align: center;
+          background-color: var(--stone-800);
+          border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .login-logo {
+          margin-bottom: var(--space-4);
+        }
+
+        .login-title {
+          font-size: var(--text-2xl);
+          font-weight: 700;
+          color: #f7f6f3;
+          margin: 0 0 var(--space-2) 0;
+        }
+
+        .login-subtitle {
+          font-size: var(--text-sm);
+          color: var(--stone-500);
+          margin: 0;
+        }
+
+        .login-tabs {
+          display: flex;
+          border-bottom: 1px solid var(--border);
+        }
+
+        .login-tab {
+          flex: 1;
+          padding: var(--space-4) var(--space-4);
+          font-size: var(--text-sm);
+          font-weight: 500;
+          color: var(--text-muted);
+          background-color: transparent;
+          border: none;
+          cursor: pointer;
+          transition: color var(--transition-base);
+          border-bottom: 2px solid transparent;
+          margin-bottom: -1px;
+          font-family: var(--sans);
+        }
+
+        .login-tab:hover {
+          color: var(--text-h);
+        }
+
+        .login-tab--active {
+          color: var(--amber) !important;
+          border-bottom-color: var(--amber) !important;
+        }
+
+        .login-body {
+          padding: var(--space-6);
+        }
+
+        .login-form {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-5);
+        }
+
+        .login-form-title {
+          font-size: var(--text-lg);
+          font-weight: 700;
+          color: var(--text-h);
+          margin: 0;
+          text-align: center;
+        }
+
+        .login-form-desc {
+          font-size: var(--text-sm);
+          color: var(--text-muted);
+          margin: 0;
+          text-align: center;
+          margin-top: calc(var(--space-1) * -1);
+        }
+
+        .login-field {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-2);
+        }
+
+        .login-label {
+          font-size: var(--text-sm);
+          font-weight: 500;
+          color: var(--text-h);
+          text-align: right;
+        }
+
+        .login-input-wrapper {
+          position: relative;
+          display: flex;
+          align-items: center;
+        }
+
+        .login-input-icon {
+          position: absolute;
+          right: 12px;
+          color: var(--text-muted);
+          pointer-events: none;
+        }
+
+        .login-submit {
+          width: 100%;
+          margin-top: var(--space-2);
+          background-color: var(--amber) !important;
+        }
+
+        .login-submit:hover:not(:disabled) {
+          background-color: var(--amber-dark) !important;
+        }
+      `}</style>
     </div>
   );
 }
-
-const styles: Record<string, React.CSSProperties> = {
-  container: {
-    minHeight: '100vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#F8FAFC',
-    padding: '24px',
-  },
-  card: {
-    width: '100%',
-    maxWidth: '440px',
-    backgroundColor: '#FFFFFF',
-    borderRadius: '16px',
-    boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-    overflow: 'hidden',
-  },
-  header: {
-    padding: '32px 24px 16px',
-    textAlign: 'center',
-    borderBottom: '1px solid #E5E4E7',
-  },
-  appName: {
-    fontSize: '24px',
-    fontWeight: 600,
-    color: '#08060d',
-    margin: '0 0 4px 0',
-  },
-  tagline: {
-    fontSize: '14px',
-    color: '#6b6375',
-    margin: 0,
-  },
-  tabs: {
-    display: 'flex',
-    borderBottom: '1px solid #E5E4E7',
-  },
-  tab: {
-    flex: 1,
-    padding: '14px 16px',
-    fontSize: '14px',
-    fontWeight: 500,
-    color: '#6b6375',
-    backgroundColor: 'transparent',
-    border: 'none',
-    cursor: 'pointer',
-    transition: 'color 0.15s, background-color 0.15s',
-    borderBottom: '2px solid transparent',
-    marginBottom: '-1px',
-  },
-  tabActive: {
-    color: '#2563EB',
-    borderBottomColor: '#2563EB',
-  },
-  formContainer: {
-    padding: '24px',
-    display: 'flex',
-    justifyContent: 'center',
-  },
-  form: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
-    width: '100%',
-    maxWidth: '400px',
-  },
-  stepTitle: {
-    fontSize: '20px',
-    fontWeight: 600,
-    color: '#08060d',
-    margin: 0,
-    textAlign: 'center',
-  },
-  stepDesc: {
-    fontSize: '14px',
-    color: '#6b6375',
-    margin: 0,
-    textAlign: 'center',
-  },
-  errorBanner: {
-    padding: '12px 16px',
-    backgroundColor: '#FEF2F2',
-    border: '1px solid #DC2626',
-    borderRadius: '8px',
-    color: '#DC2626',
-    fontSize: '14px',
-    textAlign: 'right' as const,
-  },
-  successBanner: {
-    padding: '12px 16px',
-    backgroundColor: '#F0FDF4',
-    border: '1px solid #16A34A',
-    borderRadius: '8px',
-    color: '#16A34A',
-    fontSize: '14px',
-    textAlign: 'right' as const,
-  },
-  field: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-  },
-  label: {
-    fontSize: '14px',
-    fontWeight: 400,
-    color: '#08060d',
-    textAlign: 'right' as const,
-  },
-  inputWrapper: {
-    position: 'relative' as const,
-    display: 'flex',
-    alignItems: 'center',
-  },
-  inputIcon: {
-    position: 'absolute' as const,
-    right: '12px',
-    color: '#6b6375',
-    pointerEvents: 'none' as const,
-  },
-  input: {
-    padding: '10px 12px',
-    paddingRight: '36px',
-    fontSize: '16px',
-    border: '1px solid #E5E4E7',
-    borderRadius: '8px',
-    backgroundColor: '#FFFFFF',
-    color: '#08060d',
-    outline: 'none',
-    transition: 'border-color 0.15s, box-shadow 0.15s',
-    textAlign: 'right' as const,
-    width: '100%',
-  },
-  submitButton: {
-    padding: '12px 16px',
-    fontSize: '16px',
-    fontWeight: 600,
-    color: '#FFFFFF',
-    backgroundColor: '#2563EB',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    opacity: 1,
-    transition: 'background-color 0.15s',
-    marginTop: '8px',
-  },
-};
 
 export default LoginPage;

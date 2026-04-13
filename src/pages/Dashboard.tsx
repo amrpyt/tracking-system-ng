@@ -26,8 +26,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           {/* Clients */}
           <button
             onClick={() => onNavigate?.('/clients')}
-            style={styles.actionCard}
-            className="card card-interactive"
+            className="card card-interactive dashboard-action-card"
           >
             <div style={styles.cardIcon} className="card-icon-info">
               <Building2 size={24} />
@@ -42,8 +41,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           {/* Permits */}
           <button
             onClick={() => onNavigate?.('/permits')}
-            style={styles.actionCard}
-            className="card card-interactive"
+            className="card card-interactive dashboard-action-card"
           >
             <div style={styles.cardIcon} className="card-icon-accent">
               <FileText size={24} />
@@ -58,8 +56,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           {/* Import */}
           <button
             onClick={() => onNavigate?.('/import')}
-            style={styles.actionCard}
-            className="card card-interactive"
+            className="card card-interactive dashboard-action-card"
           >
             <div style={styles.cardIcon} className="card-icon-success">
               <Upload size={24} />
@@ -75,8 +72,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           {role === 'admin' && (
             <button
               onClick={() => onNavigate?.('/admin/users')}
-              style={styles.actionCard}
-              className="card card-interactive"
+              className="card card-interactive dashboard-action-card"
             >
               <div style={styles.cardIcon} className="card-icon-warning">
                 <Users size={24} />
@@ -100,9 +96,16 @@ export function Dashboard({ onNavigate }: DashboardProps) {
 
       <style>{`
         .card-icon-info { background-color: var(--info-bg); color: var(--info); }
-        .card-icon-accent { background-color: var(--accent-bg); color: var(--accent); }
+        .card-icon-accent { background-color: var(--amber-bg); color: var(--amber); }
         .card-icon-success { background-color: var(--success-bg); color: var(--success); }
         .card-icon-warning { background-color: var(--warning-bg); color: var(--warning); }
+
+        .dashboard-action-card {
+          border-right: 3px solid transparent;
+        }
+        .dashboard-action-card:hover {
+          border-right-color: var(--amber);
+        }
       `}</style>
     </div>
   );
@@ -190,7 +193,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   infoBox: {
     padding: 'var(--space-4)',
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: 'var(--stone-100)',
     borderRadius: 'var(--radius-md)',
     border: '1px solid var(--border)',
   },

@@ -14,6 +14,7 @@ import { ExcavationPermitFormPage } from './pages/ExcavationPermitFormPage';
 import { UsersPage } from './pages/UsersPage';
 import { Sidebar } from './components/layout/Sidebar';
 import { matchRoute, type RouteDefinition, useRouter } from './lib/router';
+import './App.css';
 
 function AppRouter() {
   const routes = useMemo<RouteDefinition[]>(
@@ -88,9 +89,9 @@ function AppRouter() {
   };
 
   return (
-    <div style={styles.appLayout}>
+    <div className="app-layout">
       <Sidebar currentPath={currentPath} onNavigate={navigate} />
-      <main style={styles.mainContent}>
+      <main className="main-content">
         {renderPage()}
       </main>
     </div>
@@ -106,18 +107,6 @@ function App() {
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  appLayout: {
-    display: 'flex',
-    minHeight: '100vh',
-  },
-  mainContent: {
-    flex: 1,
-    marginRight: 'var(--sidebar-width)',
-    minHeight: '100vh',
-    backgroundColor: 'var(--bg)',
-    display: 'flex',
-    flexDirection: 'column',
-  },
   centered: {
     display: 'flex',
     justifyContent: 'center',

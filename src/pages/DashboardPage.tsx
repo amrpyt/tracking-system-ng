@@ -1,7 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { FileText, ArrowUp, ArrowDown, Search, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { useAuth } from '../lib/useAuth';
 import type { DevicePermitRecord, ExcavationPermitRecord, ClientRecord } from '../lib/types';
 
 interface DashboardPageProps {
@@ -52,7 +51,6 @@ function formatDate(dateStr?: string): string {
 }
 
 export function DashboardPage({ onNavigate }: DashboardPageProps) {
-  const { role: userRole } = useAuth();
   const [devicePermits, setDevicePermits] = useState<DevicePermitRecord[]>([]);
   const [excavationPermits, setExcavationPermits] = useState<ExcavationPermitRecord[]>([]);
   const [clients, setClients] = useState<ClientRecord[]>([]);
@@ -63,6 +61,8 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const [typeFilter, setTypeFilter] = useState<'all' | 'device' | 'excavation'>('all');
   const [areaFilter, setAreaFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'in_progress'>('all');
+  const PAGE_SIZE = 25;
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -80,6 +80,10 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
 
     fetchData();
   }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, typeFilter, areaFilter, statusFilter]);
 
   const clientMap = useMemo(() => {
     const map = new Map<string, ClientRecord>();
@@ -173,6 +177,13 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     return sorted;
   }, [unifiedPermits, searchQuery, typeFilter, areaFilter, statusFilter, sortColumn, sortDirection]);
 
+  const paginatedPermits = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredPermits.slice(start, start + PAGE_SIZE);
+  }, [filteredPermits, currentPage]);
+
+  const totalPages = Math.ceil(filteredPermits.length / PAGE_SIZE);
+
   const handleSort = (column: SortColumn) => {
     if (sortColumn === column) {
       setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'));
@@ -234,8 +245,29 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
 
       <main className="page-content">
         {isLoading ? (
-          <div style={styles.loadingContainer}>
-            <div className="spinner" />
+          <div style={styles.tableWrapper}>
+            <table style={styles.table}>
+              <thead>
+                <tr>
+                  <th style={styles.th}>العميل</th>
+                  <th style={styles.th}>النوع</th>
+                  <th style={styles.th}>المنطقة</th>
+                  <th style={styles.th}>الحالة</th>
+                  <th style={styles.th}>التاريخ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...Array(6)].map((_, i) => (
+                  <tr key={i} style={{ ...styles.tr, ...(i % 2 === 1 ? styles.trOdd : {}) }}>
+                    <td style={styles.td}><div className="skeleton" style={{ height: '20px', width: '80%' }} /></td>
+                    <td style={styles.td}><div className="skeleton" style={{ height: '20px', width: '50%' }} /></td>
+                    <td style={styles.td}><div className="skeleton" style={{ height: '20px', width: '60%' }} /></td>
+                    <td style={styles.td}><div className="skeleton" style={{ height: '20px', width: '40%' }} /></td>
+                    <td style={styles.td}><div className="skeleton" style={{ height: '20px', width: '30%' }} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         ) : filteredPermits.length === 0 ? (
           <div className="empty-state">
@@ -267,7 +299,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 </button>
               )}
             </div>
-            <div style={styles.filterRow}>
+            <div style={styles.filterRow} className="filter-row">
               <div style={styles.filterGroup}>
                 <button
                   className={`btn btn-sm ${typeFilter === 'all' ? 'btn-secondary' : 'btn-outline'}`}
@@ -347,7 +379,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                       <SortIcon column="status" />
                     </span>
                   </th>
-                  <th style={styles.th} onClick={() => handleSort('createdAt')}>
+                  <th style={styles.th} onClick={() => handleSort('createdAt')} className="focus-ring hide-mobile">
                     <span style={styles.thContent}>
                       التاريخ
                       <SortIcon column="createdAt" />
@@ -356,7 +388,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 </tr>
               </thead>
               <tbody>
-                {filteredPermits.map((permit, index) => (
+                {paginatedPermits.map((permit, index) => (
                   <tr
                     key={`${permit.type}-${permit.id}`}
                     style={{
@@ -364,6 +396,12 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                       ...(index % 2 === 1 ? styles.trOdd : {}),
                     }}
                     onClick={() => handleRowClick(permit)}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--amber-bg)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = index % 2 === 1 ? 'var(--stone-100)' : 'transparent';
+                    }}
                   >
                     <td style={styles.td}>
                       <span style={styles.clientName}>{permit.clientName}</span>
@@ -391,11 +429,32 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                         {permit.status}
                       </span>
                     </td>
-                    <td style={styles.td}>{permit.createdAt}</td>
+                    <td style={styles.td} className="hide-mobile">{permit.createdAt}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            {totalPages > 1 && (
+              <div style={styles.paginationContainer}>
+                <button
+                  className="btn btn-sm btn-outline"
+                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                >
+                  السابق
+                </button>
+                <span style={styles.paginationInfo}>
+                  صفحة {currentPage} من {totalPages}
+                </span>
+                <button
+                  className="btn btn-sm btn-outline"
+                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                >
+                  التالي
+                </button>
+              </div>
+            )}
           </div>
         )}
       </main>
@@ -477,9 +536,9 @@ const styles: Record<string, React.CSSProperties> = {
     padding: 'var(--space-3) var(--space-4)',
     textAlign: 'right',
     fontWeight: 600,
-    color: 'var(--text-h)',
-    backgroundColor: 'var(--bg)',
-    borderBottom: '2px solid var(--border)',
+    color: 'var(--stone-200)',
+    backgroundColor: 'var(--stone-800)',
+    borderBottom: '2px solid var(--stone-700)',
     cursor: 'pointer',
     userSelect: 'none',
     whiteSpace: 'nowrap',
@@ -490,14 +549,14 @@ const styles: Record<string, React.CSSProperties> = {
     gap: 'var(--space-2)',
   },
   sortIcon: {
-    color: 'var(--accent)',
+    color: 'var(--amber)',
   },
   tr: {
     cursor: 'pointer',
     transition: 'background-color var(--transition-fast)',
   },
   trOdd: {
-    backgroundColor: 'rgba(0, 0, 0, 0.02)',
+    backgroundColor: 'var(--stone-100)',
   },
   td: {
     padding: 'var(--space-3) var(--space-4)',
@@ -507,6 +566,20 @@ const styles: Record<string, React.CSSProperties> = {
   clientName: {
     fontWeight: 500,
     color: 'var(--text-h)',
+  },
+  paginationContainer: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 'var(--space-4)',
+    padding: 'var(--space-6)',
+    borderTop: '1px solid var(--border)',
+  },
+  paginationInfo: {
+    fontSize: 'var(--text-sm)',
+    color: 'var(--text)',
+    minWidth: '100px',
+    textAlign: 'center',
   },
 };
 
