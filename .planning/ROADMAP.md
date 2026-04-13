@@ -120,24 +120,44 @@ Plans:
 
 ---
 
-### Phase 03.2: Mobile responsiveness and HeroUI component migration (INSERTED)
-
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
-**Depends on:** Phase 3
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (run /gsd-plan-phase 03.2 to break down)
-
 ### Phase 03.1: refine the UI using frontend skill (INSERTED)
+
 **Goal:** Improve UI/UX of DashboardPage with skeleton loaders, pagination, responsive design, and visual polish using existing CSS tokens.
-**Requirements:** TBD
+
 **Depends on:** Phase 3 (Dashboard)
+
+**Requirements:** TBD
+
 **Plans:** 1 plan
 
 Plans:
 - [x] 03.1-01-PLAN.md — Skeleton loaders, pagination (25/page), responsive design (mobile hide date), visual polish (hover/focus)
+
+---
+
+### Phase 03.2: Mobile responsiveness and HeroUI component migration (INSERTED)
+
+**Goal:** Tablet-responsive CSS (768px/1024px breakpoints, sidebar collapse, table column hiding) and selective HeroUI v3 component migration (inputs, buttons, selects, badges) for DashboardPage and PermitDetailPage.
+
+**Depends on:** Phase 3
+
+**Requirements:** REQ-03.2-01 through REQ-03.2-10
+
+**Success Criteria** (what must be TRUE):
+1. Sidebar collapses to icons-only at 1024px and below, full labels above 1024px
+2. Dashboard table date column is hidden at 768px and below
+3. Filter row stacks vertically at 768px and below, horizontal above 768px
+4. Tailwind CSS v4 and HeroUI v3 packages installed and integrated
+5. DashboardPage uses HeroUI Input, Select, and Button components
+6. PermitDetailPage uses HeroUI Input, Select, and Button components
+
+**Plans:** 2 plans
+
+Plans:
+- [ ] 03.2-01-PLAN.md — Wave 1: Responsive CSS breakpoints, sidebar collapse, CSS class extraction (Sidebar, LoginPage), commit pending work
+- [ ] 03.2-02-PLAN.md — Wave 2: Tailwind v4 + HeroUI v3 setup, DashboardPage and PermitDetailPage component swap
+
+---
 
 ### Phase 4: Refinements
 
@@ -169,4 +189,5 @@ Plans:
 | 2.1 Supabase Migration | 3/3 | ✅ Complete | 2026-04-13 |
 | 3. Dashboard | 3/3 | ✅ Complete | 2026-04-13 |
 | 3.1 UI Refinement | 1/1 | ✅ Complete | 2026-04-13 |
+| 3.2 Mobile + HeroUI | 0/2 | Not started | - |
 | 4. Refinements | 0/1 | Not started | - |
