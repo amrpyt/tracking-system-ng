@@ -6,7 +6,7 @@
 
 .main-content {
   flex: 1;
-  margin-right: var(--sidebar-width);
+  margin-inline-end: var(--sidebar-width);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -15,12 +15,12 @@
 
 @media (max-width: 768px) {
   .main-content {
-    margin-right: 0;
+    margin-inline-end: 0;
   }
 }
 
 @media (max-width: 1024px) {
   .main-content {
-    margin-right: 72px;
+    margin-inline-end: 72px;
   }
 }
