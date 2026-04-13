@@ -18,3 +18,9 @@
     margin-right: 0;
   }
 }
+
+@media (max-width: 1024px) {
+  .main-content {
+    margin-right: 72px;
+  }
+}
