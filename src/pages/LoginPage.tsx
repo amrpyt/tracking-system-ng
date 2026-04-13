@@ -84,7 +84,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="login-page" dir="rtl">
+    <div className="login-page">
       {/* Decorative elements */}
       <div className="login-decoration login-decoration-1" />
       <div className="login-decoration login-decoration-2" />

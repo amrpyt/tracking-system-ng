@@ -137,7 +137,7 @@ export function DevicePermitFormPage({
   const pageTitle = isEditMode ? 'تعديل تصريح جهاز' : 'إضافة تصريح جهاز';
 
   return (
-    <div style={styles.container} dir="rtl">
+    <div style={styles.container}>
       <header className="page-header">
         <button className="btn btn-ghost" onClick={() => navigateTo('/permits')}>
           <ChevronRight size={20} />

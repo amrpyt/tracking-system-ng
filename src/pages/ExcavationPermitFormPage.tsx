@@ -107,7 +107,7 @@ export function ExcavationPermitFormPage({
   const pageTitle = isEditMode ? 'تعديل تصريح حفر' : 'إضافة تصريح حفر';
 
   return (
-    <div style={styles.container} dir="rtl">
+    <div style={styles.container}>
       <header className="page-header">
         <button className="btn btn-ghost" onClick={() => navigateTo('/permits')}>
           <ChevronRight size={20} />

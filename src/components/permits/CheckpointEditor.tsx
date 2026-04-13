@@ -158,7 +158,6 @@ export function CheckpointEditor({ value, label, editMode, onChange }: Checkpoin
               value={dateInput}
               onChange={(e) => setDateInput(e.target.value)}
               placeholder="التاريخ"
-              dir="rtl"
               style={{
                 flex: 1,
                 fontSize: '14px',

@@ -32,7 +32,7 @@ export function Sidebar({ currentPath, onNavigate }: SidebarProps) {
   };
 
   return (
-    <aside className="sidebar" dir="rtl">
+    <aside className="sidebar">
       {/* Header */}
       <div className="sidebar-header">
         <div className="sidebar-logo">
