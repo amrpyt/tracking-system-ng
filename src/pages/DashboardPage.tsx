@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { FileText, ArrowUp, ArrowDown, Search, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { DevicePermitRecord, ExcavationPermitRecord, ClientRecord } from '../lib/types';
-import { Button, Input, Select, ListBox } from '@heroui/react';
+import { Button, Input, Select, ListBox, Progress } from '@heroui/react';
 
 interface DashboardPageProps {
   onNavigate?: (path: string) => void;
@@ -224,6 +224,38 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     [unifiedPermits]
   );
 
+  const insuranceProgress = useMemo(() => {
+    if (devicePermits.length === 0) return { percent: 0, complete: 0, total: 0 };
+    const complete = devicePermits.filter(p =>
+      p.insurance_submit === 'yes' &&
+      p.insurance_receive === 'yes' &&
+      p.insurance_payment === 'yes'
+    ).length;
+    return { percent: Math.round((complete / devicePermits.length) * 100), complete, total: devicePermits.length };
+  }, [devicePermits]);
+
+  const excavationProgress = useMemo(() => {
+    if (excavationPermits.length === 0) return { percent: 0, complete: 0, total: 0 };
+    const complete = excavationPermits.filter(p =>
+      p.submission === 'yes' && p.fee_payment === 'yes'
+    ).length;
+    return { percent: Math.round((complete / excavationPermits.length) * 100), complete, total: excavationPermits.length };
+  }, [excavationPermits]);
+
+  const supervisionProgress = useMemo(() => {
+    const total = devicePermits.length + excavationPermits.length;
+    if (total === 0) return { percent: 0, complete: 0, total: 0 };
+    const deviceComplete = devicePermits.filter(p =>
+      p.supervision_submit === 'yes' &&
+      p.supervision_receive === 'yes' &&
+      p.supervision_export === 'yes'
+    ).length;
+    const excavationComplete = excavationPermits.filter(p =>
+      p.supervision_submit === 'yes'
+    ).length;
+    return { percent: Math.round(((deviceComplete + excavationComplete) / total) * 100), complete: deviceComplete + excavationComplete, total };
+  }, [devicePermits, excavationPermits]);
+
   const SortIcon = ({ column }: { column: SortColumn }) => {
     if (sortColumn !== column) return null;
     return sortDirection === 'asc' ? (
@@ -243,6 +275,40 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             : `إجمالي التصاريح: ${totalCount} (جهاز: ${deviceCount}، حفر: ${excavationCount})`}
         </span>
       </header>
+
+      {/* Progress Summary Cards */}
+      <div style={styles.progressCardsContainer}>
+        <div style={styles.progressCard}>
+          <span style={styles.progressCardTitle}>التأمين</span>
+          <span style={styles.progressCardValue}>{insuranceProgress.complete}/{insuranceProgress.total} مكتمل ({insuranceProgress.percent}%)</span>
+          <Progress
+            value={insuranceProgress.percent}
+            color={insuranceProgress.percent === 100 ? 'success' : 'warning'}
+            size="sm"
+            className="w-full"
+          />
+        </div>
+        <div style={styles.progressCard}>
+          <span style={styles.progressCardTitle}>الحفر</span>
+          <span style={styles.progressCardValue}>{excavationProgress.complete}/{excavationProgress.total} مكتمل ({excavationProgress.percent}%)</span>
+          <Progress
+            value={excavationProgress.percent}
+            color={excavationProgress.percent === 100 ? 'success' : 'warning'}
+            size="sm"
+            className="w-full"
+          />
+        </div>
+        <div style={styles.progressCard}>
+          <span style={styles.progressCardTitle}>الإشراف</span>
+          <span style={styles.progressCardValue}>{supervisionProgress.complete}/{supervisionProgress.total} مكتمل ({supervisionProgress.percent}%)</span>
+          <Progress
+            value={supervisionProgress.percent}
+            color={supervisionProgress.percent === 100 ? 'success' : 'warning'}
+            size="sm"
+            className="w-full"
+          />
+        </div>
+      </div>
 
       <main className="page-content">
         {isLoading ? (
@@ -596,6 +662,33 @@ const styles: Record<string, React.CSSProperties> = {
     color: 'var(--text)',
     minWidth: '100px',
     textAlign: 'center',
+  },
+  progressCardsContainer: {
+    display: 'flex',
+    gap: 'var(--space-4)',
+    padding: 'var(--space-4)',
+    backgroundColor: 'var(--surface)',
+    borderBottom: '1px solid var(--border)',
+    flexWrap: 'wrap' as const,
+  },
+  progressCard: {
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: 'var(--space-2)',
+    minWidth: '200px',
+    flex: '1 1 200px',
+    padding: 'var(--space-4)',
+    backgroundColor: 'var(--stone-100)',
+    borderRadius: 'var(--radius-md)',
+  },
+  progressCardTitle: {
+    fontSize: 'var(--text-sm)',
+    fontWeight: 600,
+    color: 'var(--text-h)',
+  },
+  progressCardValue: {
+    fontSize: 'var(--text-xs)',
+    color: 'var(--text)',
   },
 };
 

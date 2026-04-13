@@ -273,6 +273,58 @@ export function ClientProfilePage({ clientId, onNavigate }: ClientProfilePagePro
             </div>
           )}
         </section>
+        {/* Account Statement */}
+        <section style={styles.section}>
+          <h2 style={styles.sectionTitle}>كشف الحساب</h2>
+          {devicePermits.length === 0 ? (
+            <div className="card" style={styles.accountCard}>
+              <p style={styles.emptyText}>لا توجد بيانات مالية لهذا العميل</p>
+            </div>
+          ) : (
+            <div className="card" style={styles.accountCard}>
+              <table style={styles.accountTable}>
+                <thead>
+                  <tr>
+                    <th style={styles.accountTh}>التصريح</th>
+                    <th style={styles.accountTh}>المصروفات الكلية</th>
+                    <th style={styles.accountTh}>المدفوع للمكتب</th>
+                    <th style={styles.accountTh}>المبلغ المستحق</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {devicePermits.map((permit) => (
+                    <tr key={permit.id} style={styles.accountTr}>
+                      <td style={styles.accountTd}>رخصة جهاز</td>
+                      <td style={styles.accountTd}>{permit.total_expense || '—'}</td>
+                      <td style={styles.accountTd}>{permit.paid_to_office || '—'}</td>
+                      <td style={styles.accountTd}>{permit.amount_due || '—'}</td>
+                    </tr>
+                  ))}
+                  {excavationPermits.map((permit) => (
+                    <tr key={permit.id} style={styles.accountTr}>
+                      <td style={styles.accountTd}>رخصة حفر</td>
+                      <td style={styles.accountTd}>—</td>
+                      <td style={styles.accountTd}>—</td>
+                      <td style={styles.accountTd}>—</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {(() => {
+                const totalAmountDue = devicePermits.reduce((sum, p) => sum + (parseFloat(p.amount_due) || 0), 0);
+                const totalPaid = devicePermits.reduce((sum, p) => sum + (parseFloat(p.paid_to_office) || 0), 0);
+                const balance = totalAmountDue - totalPaid;
+                return (
+                  <div style={styles.balanceRow}>
+                    <span style={styles.balanceLabel}>الرصيد:</span>
+                    <span style={styles.balanceValue}>{balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <span style={styles.balanceDetail}>(المستحق: {totalAmountDue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} | المدفوع: {totalPaid.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</span>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );
@@ -380,6 +432,60 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: 'var(--text-xs)',
     color: 'var(--text)',
     textAlign: 'right' as const,
+  },
+  accountCard: {
+    padding: 'var(--space-4)',
+    overflowX: 'auto',
+  },
+  accountTable: {
+    width: '100%',
+    borderCollapse: 'collapse',
+    fontSize: 'var(--text-sm)',
+  },
+  accountTh: {
+    padding: 'var(--space-2) var(--space-3)',
+    textAlign: 'right',
+    fontWeight: 600,
+    color: 'var(--stone-200)',
+    backgroundColor: 'var(--stone-800)',
+    borderBottom: '2px solid var(--stone-700)',
+    whiteSpace: 'nowrap',
+  },
+  accountTr: {
+    borderBottom: '1px solid var(--border)',
+  },
+  accountTd: {
+    padding: 'var(--space-2) var(--space-3)',
+    color: 'var(--text)',
+  },
+  emptyText: {
+    color: 'var(--text)',
+    fontSize: 'var(--text-sm)',
+    textAlign: 'center',
+    padding: 'var(--space-4)',
+    margin: 0,
+  },
+  balanceRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'var(--space-2)',
+    marginTop: 'var(--space-4)',
+    paddingTop: 'var(--space-4)',
+    borderTop: '1px solid var(--border)',
+    fontSize: 'var(--text-sm)',
+  },
+  balanceLabel: {
+    fontWeight: 600,
+    color: 'var(--text-h)',
+  },
+  balanceValue: {
+    fontWeight: 700,
+    color: 'var(--amber)',
+    fontSize: 'var(--text-base)',
+  },
+  balanceDetail: {
+    color: 'var(--text)',
+    fontSize: 'var(--text-xs)',
   },
 };
 
