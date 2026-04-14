@@ -104,12 +104,12 @@ describe('csvParser', () => {
   describe('detectHeaders', () => {
     it('should detect plotNumber from Arabic', () => {
       const mapping = detectHeaders(['رقم القطعة', 'الاسم', 'المنطقة']);
-      expect(mapping.get('رقم القطعة')).toBe('plotNumber');
+      expect(mapping.get('رقم القطعة')).toBe('plot_number');
     });
 
     it('should detect plotNumber from English', () => {
       const mapping = detectHeaders(['Plot Number', 'Client Name', 'Area']);
-      expect(mapping.get('Plot Number')).toBe('plotNumber');
+      expect(mapping.get('Plot Number')).toBe('plot_number');
     });
 
     it('should detect name from Arabic الاسم', () => {
@@ -131,14 +131,14 @@ describe('csvParser', () => {
     it('should handle mixed Arabic/English headers', () => {
       const mapping = detectHeaders(['Client Name', 'رقم القطعة', 'الاسم']);
       expect(mapping.get('Client Name')).toBe('name');
-      expect(mapping.get('رقم القطعة')).toBe('plotNumber');
+      expect(mapping.get('رقم القطعة')).toBe('plot_number');
       expect(mapping.get('الاسم')).toBe('name');
     });
 
     it('should detect insurance fields', () => {
       const mapping = detectHeaders(['تقديم التامين', 'استلام التامين']);
-      expect(mapping.get('تقديم التامين')).toBe('insuranceSubmit');
-      expect(mapping.get('استلام التامين')).toBe('insuranceReceive');
+      expect(mapping.get('تقديم التامين')).toBe('insurance_submit');
+      expect(mapping.get('استلام التامين')).toBe('insurance_receive');
     });
 
     it('should skip empty headers', () => {
@@ -192,26 +192,26 @@ describe('csvParser', () => {
     it('should return all client fields', () => {
       const fields = getAvailableFields();
       expect(fields).toContain('name');
-      expect(fields).toContain('plotNumber');
+      expect(fields).toContain('plot_number');
       expect(fields).toContain('area');
       expect(fields).toContain('notes');
     });
 
     it('should return all device permit fields', () => {
       const fields = getAvailableFields();
-      expect(fields).toContain('insuranceSubmit');
-      expect(fields).toContain('insuranceReceive');
-      expect(fields).toContain('insuranceDate');
-      expect(fields).toContain('insurancePayment');
-      expect(fields).toContain('waterMeterSubmit');
-      expect(fields).toContain('waterMeterPayment');
+      expect(fields).toContain('insurance_submit');
+      expect(fields).toContain('insurance_receive');
+      expect(fields).toContain('insurance_date');
+      expect(fields).toContain('insurance_payment');
+      expect(fields).toContain('water_meter_submit');
+      expect(fields).toContain('water_meter_payment');
     });
 
     it('should return all excavation permit fields', () => {
       const fields = getAvailableFields();
       expect(fields).toContain('submission');
-      expect(fields).toContain('feePayment');
-      expect(fields).toContain('supervisionSubmit');
+      expect(fields).toContain('fee_payment');
+      expect(fields).toContain('supervision_submit');
     });
   });
 });

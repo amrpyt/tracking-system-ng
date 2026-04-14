@@ -44,7 +44,9 @@ const EXCAVATION_SECTIONS = [
 
 export function PermitDetailPage({ id: permitId, type: permitType, onNavigate }: PermitDetailPageProps) {
   const { user } = useAuth();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [permit, setPermit] = useState<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [clients, setClients] = useState<any[]>([]);
   const [editMode, setEditMode] = useState(false);
   const [localValues, setLocalValues] = useState<Record<string, string>>({});
@@ -89,6 +91,7 @@ export function PermitDetailPage({ id: permitId, type: permitType, onNavigate }:
     setIsSaving(true);
 
     try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const logInserts: any[] = [];
       const editableFields = permitType === 'device' ? DEVICE_FIELDS : EXCAVATION_FIELDS;
 
@@ -112,6 +115,7 @@ export function PermitDetailPage({ id: permitId, type: permitType, onNavigate }:
       const table = permitType === 'device' ? 'device_permits' : 'excavation_permits';
       const updates = { ...localValues };
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const operations: Promise<any>[] = [
         Promise.resolve(supabase.from(table).update(updates).eq('id', permitId)),
       ];

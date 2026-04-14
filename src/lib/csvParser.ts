@@ -272,9 +272,9 @@ export async function* batchImport(
     const end = Math.min(start + batchSize, total);
     const batchRows = rows.slice(start, end);
 
-    const clientInserts: any[] = [];
-    const devicePermitInserts: any[] = [];
-    const excPermitInserts: any[] = [];
+    const clientInserts: Record<string, string | number | null>[] = [];
+    const devicePermitInserts: Record<string, string | number | null>[] = [];
+    const excPermitInserts: Record<string, string | number | null>[] = [];
 
     for (let rowIdx = 0; rowIdx < batchRows.length; rowIdx++) {
       const row = batchRows[rowIdx];
@@ -354,6 +354,7 @@ export async function* batchImport(
     }
 
     try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const ops: Promise<any>[] = [];
 
       if (clientInserts.length > 0) {

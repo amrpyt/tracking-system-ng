@@ -11,6 +11,15 @@ interface DashboardPageProps {
 type SortColumn = 'clientName' | 'type' | 'area' | 'status' | 'createdAt';
 type SortDirection = 'asc' | 'desc';
 
+function SortIcon({ column, sortColumn, sortDirection }: { column: SortColumn; sortColumn: SortColumn; sortDirection: SortDirection }) {
+  if (sortColumn !== column) return null;
+  return sortDirection === 'asc' ? (
+    <ArrowUp size={14} style={{ color: 'var(--amber)' }} />
+  ) : (
+    <ArrowDown size={14} style={{ color: 'var(--amber)' }} />
+  );
+}
+
 interface UnifiedPermit {
   id: string;
   type: 'device' | 'excavation';
@@ -82,6 +91,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     fetchData();
   }, []);
 
+  // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, typeFilter, areaFilter, statusFilter]);
@@ -256,15 +266,6 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     return { percent: Math.round(((deviceComplete + excavationComplete) / total) * 100), complete: deviceComplete + excavationComplete, total };
   }, [devicePermits, excavationPermits]);
 
-  const SortIcon = ({ column }: { column: SortColumn }) => {
-    if (sortColumn !== column) return null;
-    return sortDirection === 'asc' ? (
-      <ArrowUp size={14} style={{ color: 'var(--amber)' }} />
-    ) : (
-      <ArrowDown size={14} style={{ color: 'var(--amber)' }} />
-    );
-  };
-
   return (
     <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg)' }}>
       <header className="page-header">
@@ -397,27 +398,27 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                   <tr>
                     <th style={{ cursor: 'pointer' }} onClick={() => handleSort('clientName')}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                        العميل <SortIcon column="clientName" />
+                        العميل <SortIcon column="clientName" sortColumn={sortColumn} sortDirection={sortDirection} />
                       </span>
                     </th>
                     <th style={{ cursor: 'pointer' }} onClick={() => handleSort('type')}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                        النوع <SortIcon column="type" />
+                        النوع <SortIcon column="type" sortColumn={sortColumn} sortDirection={sortDirection} />
                       </span>
                     </th>
                     <th style={{ cursor: 'pointer' }} onClick={() => handleSort('area')}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                        المنطقة <SortIcon column="area" />
+                        المنطقة <SortIcon column="area" sortColumn={sortColumn} sortDirection={sortDirection} />
                       </span>
                     </th>
                     <th style={{ cursor: 'pointer' }} onClick={() => handleSort('status')}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                        الحالة <SortIcon column="status" />
+                        الحالة <SortIcon column="status" sortColumn={sortColumn} sortDirection={sortDirection} />
                       </span>
                     </th>
                     <th className="hide-mobile" style={{ cursor: 'pointer' }} onClick={() => handleSort('createdAt')}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                        التاريخ <SortIcon column="createdAt" />
+                        التاريخ <SortIcon column="createdAt" sortColumn={sortColumn} sortDirection={sortDirection} />
                       </span>
                     </th>
                   </tr>
