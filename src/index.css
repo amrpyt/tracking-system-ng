@@ -205,7 +205,7 @@ a:hover {
 
 [dir="rtl"] .app-layout {
   grid-template-columns: 1fr var(--sidebar-width);
-  grid-template-areas: "content sidebar";
+  grid-template-areas: "sidebar content";
 }
 
 .main-content {
@@ -221,6 +221,12 @@ a:hover {
 @media (max-width: 1024px) {
   .app-layout {
     grid-template-columns: var(--sidebar-collapsed) 1fr;
+  }
+}
+
+[dir="rtl"] @media (max-width: 1024px) {
+  .app-layout {
+    grid-template-columns: 1fr var(--sidebar-collapsed);
   }
 }
 

@@ -149,7 +149,7 @@ export function ExcavationPermitFormPage({
                   className="input"
                   value={formData.submission}
                   onChange={(e) => handleChange('submission', e.target.value)}
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
               <div style={styles.field}>
@@ -159,7 +159,7 @@ export function ExcavationPermitFormPage({
                   className="input"
                   value={formData.fee_payment}
                   onChange={(e) => handleChange('fee_payment', e.target.value)}
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
               <div style={styles.field}>
@@ -171,7 +171,7 @@ export function ExcavationPermitFormPage({
                   onChange={(e) =>
                     handleChange('supervision_submit', e.target.value)
                   }
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
             </div>

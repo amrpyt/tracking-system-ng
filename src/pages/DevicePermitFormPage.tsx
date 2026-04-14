@@ -179,7 +179,7 @@ export function DevicePermitFormPage({
                   className="input"
                   value={formData.insurance_submit}
                   onChange={(e) => handleChange('insurance_submit', e.target.value)}
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
               <div style={styles.field}>
@@ -189,7 +189,7 @@ export function DevicePermitFormPage({
                   className="input"
                   value={formData.insurance_receive}
                   onChange={(e) => handleChange('insurance_receive', e.target.value)}
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
               <div style={styles.field}>
@@ -209,7 +209,7 @@ export function DevicePermitFormPage({
                   className="input"
                   value={formData.insurance_payment}
                   onChange={(e) => handleChange('insurance_payment', e.target.value)}
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
             </div>
@@ -225,7 +225,7 @@ export function DevicePermitFormPage({
                   className="input"
                   value={formData.water_meter_submit}
                   onChange={(e) => handleChange('water_meter_submit', e.target.value)}
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
               <div style={styles.field}>
@@ -235,7 +235,7 @@ export function DevicePermitFormPage({
                   className="input"
                   value={formData.water_meter_payment}
                   onChange={(e) => handleChange('water_meter_payment', e.target.value)}
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
             </div>
@@ -251,7 +251,7 @@ export function DevicePermitFormPage({
                   className="input"
                   value={formData.supervision_submit}
                   onChange={(e) => handleChange('supervision_submit', e.target.value)}
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
               <div style={styles.field}>
@@ -261,7 +261,7 @@ export function DevicePermitFormPage({
                   className="input"
                   value={formData.supervision_receive}
                   onChange={(e) => handleChange('supervision_receive', e.target.value)}
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
               <div style={styles.field}>
@@ -271,7 +271,7 @@ export function DevicePermitFormPage({
                   className="input"
                   value={formData.supervision_export}
                   onChange={(e) => handleChange('supervision_export', e.target.value)}
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
             </div>
@@ -287,7 +287,7 @@ export function DevicePermitFormPage({
                   className="input"
                   value={formData.mining_submit}
                   onChange={(e) => handleChange('mining_submit', e.target.value)}
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
               <div style={styles.field}>
@@ -297,7 +297,7 @@ export function DevicePermitFormPage({
                   className="input"
                   value={formData.mining_payment}
                   onChange={(e) => handleChange('mining_payment', e.target.value)}
-                  placeholder="تم / تحت /中华人民共和国"
+                  placeholder="نعم / لا / قيد"
                 />
               </div>
             </div>
