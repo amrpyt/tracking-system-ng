@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { FileText, ArrowUp, ArrowDown, Search, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { DevicePermitRecord, ExcavationPermitRecord, ClientRecord } from '../lib/types';
-import { Button, Input, Select, ListBox } from '@heroui/react';
+// NOTE: HeroUI removed — using native HTML elements styled via index.css
 
 interface DashboardPageProps {
   onNavigate?: (path: string) => void;
@@ -259,17 +259,17 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const SortIcon = ({ column }: { column: SortColumn }) => {
     if (sortColumn !== column) return null;
     return sortDirection === 'asc' ? (
-      <ArrowUp size={14} style={styles.sortIcon} />
+      <ArrowUp size={14} style={{ color: 'var(--amber)' }} />
     ) : (
-      <ArrowDown size={14} style={styles.sortIcon} />
+      <ArrowDown size={14} style={{ color: 'var(--amber)' }} />
     );
   };
 
   return (
-    <div style={styles.container}>
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg)' }}>
       <header className="page-header">
         <h1 className="page-title">لوحة التحكم</h1>
-        <span style={styles.subtitle}>
+        <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text)' }}>
           {searchQuery
             ? `النتائج: ${filteredPermits.length} من ${totalCount} تصريح`
             : `إجمالي التصاريح: ${totalCount} (جهاز: ${deviceCount}، حفر: ${excavationCount})`}
@@ -277,57 +277,45 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
       </header>
 
       {/* Progress Summary Cards */}
-      <div style={styles.progressCardsContainer}>
-        <div style={styles.progressCard}>
-          <span style={styles.progressCardTitle}>التأمين</span>
-          <span style={styles.progressCardValue}>{insuranceProgress.complete}/{insuranceProgress.total} مكتمل ({insuranceProgress.percent}%)</span>
-          <progress
-            value={insuranceProgress.percent}
-            max={100}
-            style={styles.progressBar}
-          />
+      <div style={{ display: 'flex', gap: 'var(--space-4)', padding: 'var(--space-4)', backgroundColor: 'var(--surface)', borderBottom: '1px solid var(--border)', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', minWidth: '200px', flex: '1 1 200px', padding: 'var(--space-4)', backgroundColor: 'var(--stone-100)', borderRadius: 'var(--radius-md)' }}>
+          <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-h)' }}>التأمين</span>
+          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text)' }}>{insuranceProgress.complete}/{insuranceProgress.total} مكتمل ({insuranceProgress.percent}%)</span>
+          <progress value={insuranceProgress.percent} max={100} style={{ width: '100%', height: '6px', accentColor: 'var(--amber)' }} />
         </div>
-        <div style={styles.progressCard}>
-          <span style={styles.progressCardTitle}>الحفر</span>
-          <span style={styles.progressCardValue}>{excavationProgress.complete}/{excavationProgress.total} مكتمل ({excavationProgress.percent}%)</span>
-          <progress
-            value={excavationProgress.percent}
-            max={100}
-            style={styles.progressBar}
-          />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', minWidth: '200px', flex: '1 1 200px', padding: 'var(--space-4)', backgroundColor: 'var(--stone-100)', borderRadius: 'var(--radius-md)' }}>
+          <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-h)' }}>الحفر</span>
+          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text)' }}>{excavationProgress.complete}/{excavationProgress.total} مكتمل ({excavationProgress.percent}%)</span>
+          <progress value={excavationProgress.percent} max={100} style={{ width: '100%', height: '6px', accentColor: 'var(--amber)' }} />
         </div>
-        <div style={styles.progressCard}>
-          <span style={styles.progressCardTitle}>الإشراف</span>
-          <span style={styles.progressCardValue}>{supervisionProgress.complete}/{supervisionProgress.total} مكتمل ({supervisionProgress.percent}%)</span>
-          <progress
-            value={supervisionProgress.percent}
-            max={100}
-            style={styles.progressBar}
-          />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', minWidth: '200px', flex: '1 1 200px', padding: 'var(--space-4)', backgroundColor: 'var(--stone-100)', borderRadius: 'var(--radius-md)' }}>
+          <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-h)' }}>الإشراف</span>
+          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text)' }}>{supervisionProgress.complete}/{supervisionProgress.total} مكتمل ({supervisionProgress.percent}%)</span>
+          <progress value={supervisionProgress.percent} max={100} style={{ width: '100%', height: '6px', accentColor: 'var(--amber)' }} />
         </div>
       </div>
 
       <main className="page-content">
         {isLoading ? (
-          <div style={styles.tableWrapper}>
-            <table style={styles.table}>
+          <div className="table-wrapper">
+            <table className="table">
               <thead>
                 <tr>
-                  <th style={styles.th}>العميل</th>
-                  <th style={styles.th}>النوع</th>
-                  <th style={styles.th}>المنطقة</th>
-                  <th style={styles.th}>الحالة</th>
-                  <th style={styles.th}>التاريخ</th>
+                  <th>العميل</th>
+                  <th>النوع</th>
+                  <th>المنطقة</th>
+                  <th>الحالة</th>
+                  <th>التاريخ</th>
                 </tr>
               </thead>
               <tbody>
                 {[...Array(6)].map((_, i) => (
-                  <tr key={i} style={{ ...styles.tr, ...(i % 2 === 1 ? styles.trOdd : {}) }}>
-                    <td style={styles.td}><div className="skeleton" style={{ height: '20px', width: '80%' }} /></td>
-                    <td style={styles.td}><div className="skeleton" style={{ height: '20px', width: '50%' }} /></td>
-                    <td style={styles.td}><div className="skeleton" style={{ height: '20px', width: '60%' }} /></td>
-                    <td style={styles.td}><div className="skeleton" style={{ height: '20px', width: '40%' }} /></td>
-                    <td style={styles.td}><div className="skeleton" style={{ height: '20px', width: '30%' }} /></td>
+                  <tr key={i} style={{ backgroundColor: i % 2 === 1 ? 'var(--stone-50)' : 'transparent' }}>
+                    <td><div className="skeleton" style={{ height: '20px', width: '80%' }} /></td>
+                    <td><div className="skeleton" style={{ height: '20px', width: '50%' }} /></td>
+                    <td><div className="skeleton" style={{ height: '20px', width: '60%' }} /></td>
+                    <td><div className="skeleton" style={{ height: '20px', width: '40%' }} /></td>
+                    <td><div className="skeleton" style={{ height: '20px', width: '30%' }} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -342,20 +330,21 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </p>
           </div>
         ) : (
-          <div style={styles.tableWrapper}>
-            <div style={styles.searchContainer}>
-              <Search size={18} style={styles.searchIcon} />
-              <Input
+          <div>
+            {/* Search */}
+            <div style={{ position: 'relative', maxWidth: '400px', marginBottom: 'var(--space-4)' }}>
+              <Search size={18} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+              <input
                 type="text"
-                className="w-full"
-                style={styles.searchInput}
+                className="input"
+                style={{ paddingRight: '36px' }}
                 placeholder="بحث بالاسم أو رقم القطعة..."
                 value={searchQuery}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+                onChange={(e) => setSearchQuery(e.target.value)}
               />
               {searchQuery && (
                 <button
-                  style={styles.clearButton}
+                  style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '4px' }}
                   onClick={() => setSearchQuery('')}
                   aria-label="مسح البحث"
                 >
@@ -363,175 +352,124 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 </button>
               )}
             </div>
-            <div style={styles.filterRow} className="filter-row">
-              <div style={styles.filterGroup}>
-                <Button
-                  size="sm"
-                  variant={(typeFilter === 'all' ? 'primary' : 'outline') as 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'}
-                  onPress={() => setTypeFilter('all')}
-                >
+
+            {/* Filters */}
+            <div className="filter-bar">
+              <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+                <button className={`filter-chip${typeFilter === 'all' ? ' filter-chip--active' : ''}`} onClick={() => setTypeFilter('all')}>
                   الكل ({totalCount})
-                </Button>
-                <Button
-                  size="sm"
-                  variant={(typeFilter === 'device' ? 'primary' : 'outline') as 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'}
-                  onPress={() => setTypeFilter('device')}
-                >
+                </button>
+                <button className={`filter-chip${typeFilter === 'device' ? ' filter-chip--active' : ''}`} onClick={() => setTypeFilter('device')}>
                   جهاز ({deviceFilteredCount})
-                </Button>
-                <Button
-                  size="sm"
-                  variant={(typeFilter === 'excavation' ? 'primary' : 'outline') as 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'}
-                  onPress={() => setTypeFilter('excavation')}
-                >
+                </button>
+                <button className={`filter-chip${typeFilter === 'excavation' ? ' filter-chip--active' : ''}`} onClick={() => setTypeFilter('excavation')}>
                   حفر ({excavationFilteredCount})
-                </Button>
+                </button>
               </div>
-              <Select
-                className="w-full"
-                style={styles.areaSelect}
+              <select
+                className="input select"
+                style={{ maxWidth: '200px', minHeight: '32px', padding: 'var(--space-2) var(--space-3)', fontSize: 'var(--text-xs)' }}
                 value={areaFilter}
-                onChange={(val) => setAreaFilter(String(val ?? 'all'))}
+                onChange={(e) => setAreaFilter(e.target.value)}
               >
-                <Select.Trigger>
-                  <Select.Value />
-                </Select.Trigger>
-                <Select.Popover>
-                  <ListBox>
-                    <ListBox.Item key="all">كل المناطق</ListBox.Item>
-                    {distinctAreas.map((area) => (
-                      <ListBox.Item key={area}>{area}</ListBox.Item>
-                    ))}
-                  </ListBox>
-                </Select.Popover>
-              </Select>
-              <div style={styles.filterGroup}>
-                <Button
-                  size="sm"
-                  variant={(statusFilter === 'all' ? 'primary' : 'outline') as 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'}
-                  onPress={() => setStatusFilter('all')}
-                >
+                <option value="all">كل المناطق</option>
+                {distinctAreas.map((area) => (
+                  <option key={area} value={area}>{area}</option>
+                ))}
+              </select>
+              <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+                <button className={`filter-chip${statusFilter === 'all' ? ' filter-chip--active' : ''}`} onClick={() => setStatusFilter('all')}>
                   الكل ({totalCount})
-                </Button>
-                <Button
-                  size="sm"
-                  variant={(statusFilter === 'completed' ? 'primary' : 'outline') as 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'}
-                  onPress={() => setStatusFilter('completed')}
-                >
+                </button>
+                <button className={`filter-chip${statusFilter === 'completed' ? ' filter-chip--active' : ''}`} onClick={() => setStatusFilter('completed')}>
                   مكتمل ({completedCount})
-                </Button>
-                <Button
-                  size="sm"
-                  variant={(statusFilter === 'in_progress' ? 'primary' : 'outline') as 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'}
-                  onPress={() => setStatusFilter('in_progress')}
-                >
+                </button>
+                <button className={`filter-chip${statusFilter === 'in_progress' ? ' filter-chip--active' : ''}`} onClick={() => setStatusFilter('in_progress')}>
                   قيد العمل ({inProgressCount})
-                </Button>
+                </button>
               </div>
             </div>
-            <table style={styles.table}>
-              <thead>
-                <tr>
-                  <th style={styles.th} onClick={() => handleSort('clientName')}>
-                    <span style={styles.thContent}>
-                      العميل
-                      <SortIcon column="clientName" />
-                    </span>
-                  </th>
-                  <th style={styles.th} onClick={() => handleSort('type')}>
-                    <span style={styles.thContent}>
-                      النوع
-                      <SortIcon column="type" />
-                    </span>
-                  </th>
-                  <th style={styles.th} onClick={() => handleSort('area')}>
-                    <span style={styles.thContent}>
-                      المنطقة
-                      <SortIcon column="area" />
-                    </span>
-                  </th>
-                  <th style={styles.th} onClick={() => handleSort('status')}>
-                    <span style={styles.thContent}>
-                      الحالة
-                      <SortIcon column="status" />
-                    </span>
-                  </th>
-                  <th style={styles.th} onClick={() => handleSort('createdAt')} className="focus-ring hide-mobile">
-                    <span style={styles.thContent}>
-                      التاريخ
-                      <SortIcon column="createdAt" />
-                    </span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginatedPermits.map((permit, index) => (
-                  <tr
-                    key={`${permit.type}-${permit.id}`}
-                    style={{
-                      ...styles.tr,
-                      ...(index % 2 === 1 ? styles.trOdd : {}),
-                    }}
-                    onClick={() => handleRowClick(permit)}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = 'var(--amber-bg)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = index % 2 === 1 ? 'var(--stone-100)' : 'transparent';
-                    }}
-                  >
-                    <td style={styles.td}>
-                      <span style={styles.clientName}>{permit.clientName}</span>
-                    </td>
-                    <td style={styles.td}>
-                      <span
-                        className={
-                          permit.type === 'device'
-                            ? 'badge badge-success'
-                            : 'badge badge-info'
-                        }
-                      >
-                        {permit.type === 'device' ? 'جهاز' : 'حفر'}
+
+            {/* Table */}
+            <div className="table-wrapper" style={{ marginTop: 'var(--space-4)' }}>
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th style={{ cursor: 'pointer' }} onClick={() => handleSort('clientName')}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                        العميل <SortIcon column="clientName" />
                       </span>
-                    </td>
-                    <td style={styles.td}>{permit.area}</td>
-                    <td style={styles.td}>
-                      <span
-                        className={`badge ${
-                          permit.status === 'مكتمل'
-                            ? 'badge-success'
-                            : 'badge-warning'
-                        }`}
-                      >
-                        {permit.status}
+                    </th>
+                    <th style={{ cursor: 'pointer' }} onClick={() => handleSort('type')}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                        النوع <SortIcon column="type" />
                       </span>
-                    </td>
-                    <td style={styles.td} className="hide-mobile">{permit.createdAt}</td>
+                    </th>
+                    <th style={{ cursor: 'pointer' }} onClick={() => handleSort('area')}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                        المنطقة <SortIcon column="area" />
+                      </span>
+                    </th>
+                    <th style={{ cursor: 'pointer' }} onClick={() => handleSort('status')}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                        الحالة <SortIcon column="status" />
+                      </span>
+                    </th>
+                    <th className="hide-mobile" style={{ cursor: 'pointer' }} onClick={() => handleSort('createdAt')}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                        التاريخ <SortIcon column="createdAt" />
+                      </span>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {paginatedPermits.map((permit, index) => (
+                    <tr
+                      key={`${permit.type}-${permit.id}`}
+                      style={{
+                        cursor: 'pointer',
+                        transition: 'background-color var(--transition-fast)',
+                        backgroundColor: index % 2 === 1 ? 'var(--stone-50)' : 'transparent',
+                      }}
+                      onClick={() => handleRowClick(permit)}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = 'var(--amber-bg)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = index % 2 === 1 ? 'var(--stone-50)' : 'transparent';
+                      }}
+                    >
+                      <td style={{ fontWeight: 500, color: 'var(--text-h)' }}>{permit.clientName}</td>
+                      <td>
+                        <span className={permit.type === 'device' ? 'badge badge-success' : 'badge badge-info'}>
+                          {permit.type === 'device' ? 'جهاز' : 'حفر'}
+                        </span>
+                      </td>
+                      <td>{permit.area}</td>
+                      <td>
+                        <span className={`badge ${permit.status === 'مكتمل' ? 'badge badge-success' : 'badge badge-warning'}`}>
+                          {permit.status}
+                        </span>
+                      </td>
+                      <td className="hide-mobile">{permit.createdAt}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination */}
             {totalPages > 1 && (
-              <div style={styles.paginationContainer}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onPress={() => setCurrentPage(p => Math.max(1, p - 1))}
-                  isDisabled={currentPage === 1}
-                >
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 'var(--space-4)', padding: 'var(--space-6)', borderTop: '1px solid var(--border)', marginTop: 'var(--space-2)' }}>
+                <button className="btn btn-outline btn-sm" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>
                   السابق
-                </Button>
-                <span style={styles.paginationInfo}>
+                </button>
+                <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text)', minWidth: '100px', textAlign: 'center' }}>
                   صفحة {currentPage} من {totalPages}
                 </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onPress={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                  isDisabled={currentPage === totalPages}
-                >
+                <button className="btn btn-outline btn-sm" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>
                   التالي
-                </Button>
+                </button>
               </div>
             )}
           </div>
@@ -540,158 +478,5 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     </div>
   );
 }
-
-const styles: Record<string, React.CSSProperties> = {
-  container: {
-    minHeight: '100vh',
-    backgroundColor: 'var(--bg)',
-  },
-  subtitle: {
-    fontSize: 'var(--text-sm)',
-    color: 'var(--text)',
-  },
-  searchContainer: {
-    position: 'relative',
-    maxWidth: '400px',
-    marginBottom: 'var(--space-4)',
-  },
-  searchIcon: {
-    position: 'absolute',
-    right: '12px',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    color: 'var(--text-muted)',
-    pointerEvents: 'none',
-  },
-  searchInput: {
-    width: '100%',
-    paddingRight: '40px',
-    paddingLeft: '12px',
-  },
-  clearButton: {
-    position: 'absolute',
-    left: '8px',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    background: 'none',
-    border: 'none',
-    cursor: 'pointer',
-    color: 'var(--text-muted)',
-    padding: '4px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: '4px',
-  },
-  filterRow: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: 'var(--space-3)',
-    alignItems: 'center',
-    marginBottom: 'var(--space-4)',
-  },
-  filterGroup: {
-    display: 'flex',
-    gap: 'var(--space-2)',
-  },
-  areaSelect: {
-    maxWidth: '200px',
-  },
-  loadingContainer: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 'var(--space-12)',
-  },
-  tableWrapper: {
-    overflowX: 'auto',
-  },
-  table: {
-    width: '100%',
-    borderCollapse: 'collapse',
-    fontSize: 'var(--text-sm)',
-  },
-  th: {
-    padding: 'var(--space-3) var(--space-4)',
-    textAlign: 'right',
-    fontWeight: 600,
-    color: 'var(--stone-200)',
-    backgroundColor: 'var(--stone-800)',
-    borderBottom: '2px solid var(--stone-700)',
-    cursor: 'pointer',
-    userSelect: 'none',
-    whiteSpace: 'nowrap',
-  },
-  thContent: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 'var(--space-2)',
-  },
-  sortIcon: {
-    color: 'var(--amber)',
-  },
-  tr: {
-    cursor: 'pointer',
-    transition: 'background-color var(--transition-fast)',
-  },
-  trOdd: {
-    backgroundColor: 'var(--stone-100)',
-  },
-  td: {
-    padding: 'var(--space-3) var(--space-4)',
-    borderBottom: '1px solid var(--border)',
-    color: 'var(--text)',
-  },
-  clientName: {
-    fontWeight: 500,
-    color: 'var(--text-h)',
-  },
-  paginationContainer: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 'var(--space-4)',
-    padding: 'var(--space-6)',
-    borderTop: '1px solid var(--border)',
-  },
-  paginationInfo: {
-    fontSize: 'var(--text-sm)',
-    color: 'var(--text)',
-    minWidth: '100px',
-    textAlign: 'center',
-  },
-  progressCardsContainer: {
-    display: 'flex',
-    gap: 'var(--space-4)',
-    padding: 'var(--space-4)',
-    backgroundColor: 'var(--surface)',
-    borderBottom: '1px solid var(--border)',
-    flexWrap: 'wrap' as const,
-  },
-  progressCard: {
-    display: 'flex',
-    flexDirection: 'column' as const,
-    gap: 'var(--space-2)',
-    minWidth: '200px',
-    flex: '1 1 200px',
-    padding: 'var(--space-4)',
-    backgroundColor: 'var(--stone-100)',
-    borderRadius: 'var(--radius-md)',
-  },
-  progressCardTitle: {
-    fontSize: 'var(--text-sm)',
-    fontWeight: 600,
-    color: 'var(--text-h)',
-  },
-  progressCardValue: {
-    fontSize: 'var(--text-xs)',
-    color: 'var(--text)',
-  },
-  progressBar: {
-    width: '100%',
-    height: '6px',
-    accentColor: 'var(--accent)',
-  },
-};
 
 export default DashboardPage;

@@ -1,39 +1,16 @@
-/* App-level layout styles */
-.app-layout {
-  display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
-  grid-template-areas: "sidebar content";
-  width: 100%;
-  min-height: 100vh;
-}
+/* App-level layout styles only.
+   All global design tokens, component styles, and utilities are in index.css.
+   This file handles the app shell grid and responsive breakpoints only. */
 
-/* RTL: sidebar on right (grid areas: sidebar first, content second) */
-.main-content {
-  grid-area: content;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background-color: var(--bg);
-  min-width: 0;
-}
-
-/* Sidebar grid placement */
-.sidebar {
-  grid-area: sidebar;
-}
-
-@media (max-width: 1024px) {
-  .app-layout {
-    grid-template-columns: 72px 1fr;
-  }
+/* RTL: sidebar on right — grid column swap reverses sidebar/content order */
+[dir="rtl"] .app-layout {
+  grid-template-columns: 1fr var(--sidebar-width);
+  grid-template-areas: "content sidebar";
 }
 
 @media (max-width: 768px) {
-  .app-layout {
-    grid-template-columns: 1fr;
-    grid-template-areas: "content";
-  }
+  /* Mobile: sidebar hidden via index.css — this overrides any sidebar display */
   .sidebar {
-    display: none;
+    display: none !important;
   }
 }

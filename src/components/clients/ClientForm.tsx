@@ -72,7 +72,7 @@ export function ClientForm({ onSuccess, onCancel }: ClientFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} style={styles.form} dir="rtl">
+    <form onSubmit={handleSubmit} style={styles.form}>
       <h2 style={styles.title}>إضافة عميل جديد</h2>
 
       {successMessage && (
