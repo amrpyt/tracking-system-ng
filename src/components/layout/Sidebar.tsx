@@ -1,26 +1,25 @@
-import { useAuth } from '../../lib/useAuth';
-import { supabase } from '../../lib/supabase';
 import {
   LayoutDashboard,
   Users,
   FileText,
   Upload,
+  ShieldCheck,
   UserCog,
   LogOut,
-  Home,
 } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
+import { useAuth } from '../../lib/useAuth';
 
 interface SidebarProps {
   currentPath: string;
   onNavigate: (path: string) => void;
 }
 
-const navItems = [
-  { path: '/dashboard', label: 'لوحة التحكم', icon: LayoutDashboard },
-  { path: '/', label: 'الرئيسية', icon: Home },
+const mainNav = [
+  { path: '/', label: 'لوحة التحكم', icon: LayoutDashboard },
   { path: '/clients', label: 'العملاء', icon: Users },
   { path: '/permits', label: 'الأذونات', icon: FileText },
-  { path: '/import', label: 'استيراد CSV', icon: Upload },
+  { path: '/import', label: 'استيراد البيانات', icon: Upload },
 ];
 
 export function Sidebar({ currentPath, onNavigate }: SidebarProps) {
@@ -31,8 +30,13 @@ export function Sidebar({ currentPath, onNavigate }: SidebarProps) {
     window.location.hash = '/';
   };
 
+  const isActive = (path: string) => {
+    if (path === '/') return currentPath === '/';
+    return currentPath.startsWith(path);
+  };
+
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" aria-label="القائمة الرئيسية">
       {/* Header */}
       <div className="sidebar-header">
         <div className="sidebar-logo">
@@ -52,19 +56,17 @@ export function Sidebar({ currentPath, onNavigate }: SidebarProps) {
       {/* Navigation */}
       <nav className="sidebar-nav">
         <div className="sidebar-nav-section">
-          {navItems.map((item) => {
-            const isActive = currentPath === item.path ||
-              (item.path !== '/' && currentPath.startsWith(item.path));
+          {mainNav.map((item) => {
             const Icon = item.icon;
             return (
               <button
                 key={item.path}
                 onClick={() => onNavigate(item.path)}
-                className={`sidebar-nav-item ${isActive ? 'sidebar-nav-item--active' : ''}`}
+                className={`sidebar-nav-item ${isActive(item.path) ? 'sidebar-nav-item--active' : ''}`}
               >
                 <Icon size={18} />
                 <span>{item.label}</span>
-                {isActive && <div className="sidebar-nav-indicator" />}
+                {isActive(item.path) && <div className="sidebar-nav-indicator" />}
               </button>
             );
           })}
@@ -74,6 +76,14 @@ export function Sidebar({ currentPath, onNavigate }: SidebarProps) {
         {role === 'admin' && (
           <div className="sidebar-nav-section">
             <div className="sidebar-nav-divider" />
+            <button
+              onClick={() => onNavigate('/dashboard/super')}
+              className={`sidebar-nav-item ${currentPath === '/dashboard/super' ? 'sidebar-nav-item--active' : ''}`}
+            >
+              <ShieldCheck size={18} />
+              <span>اللوحة الشاملة</span>
+              {currentPath === '/dashboard/super' && <div className="sidebar-nav-indicator" />}
+            </button>
             <button
               onClick={() => onNavigate('/admin/users')}
               className={`sidebar-nav-item ${currentPath === '/admin/users' ? 'sidebar-nav-item--active' : ''}`}
