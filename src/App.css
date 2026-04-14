@@ -4,7 +4,7 @@
 
 /* RTL: sidebar on right — grid column swap reverses sidebar/content order */
 [dir="rtl"] .app-layout {
-  grid-template-columns: 1fr var(--sidebar-width);
+  grid-template-columns: var(--sidebar-width) 1fr;
   grid-template-areas: "sidebar content";
 }
 
